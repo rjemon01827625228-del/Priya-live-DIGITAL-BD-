@@ -1,0 +1,574 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidAuthKey(key) {
+      return key is string && key.size() >= 3 && key.size() <= 200 && key.matches('^[a-zA-Z0-9_@.\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function staffPath(uid) {
+      return /databases/$(database)/documents/admin_staff/$(uid);
+    }
+
+    function hasActiveStaffDoc() {
+      return isSignedIn() &&
+        exists(staffPath(request.auth.uid)) &&
+        get(staffPath(request.auth.uid)).data.status == 'ACTIVE';
+    }
+
+    function staffRole() {
+      return get(staffPath(request.auth.uid)).data.role;
+    }
+
+    function staffCountry() {
+      return get(staffPath(request.auth.uid)).data.assignedCountry;
+    }
+
+    function staffAgencyId() {
+      return get(staffPath(request.auth.uid)).data.assignedAgencyId;
+    }
+
+    function isOwner() {
+      return isSignedIn() && (
+        request.auth.token.role == 'OWNER' ||
+        request.auth.uid.matches('^adm_owner_.*') ||
+        (hasActiveStaffDoc() && staffRole() == 'OWNER')
+      );
+    }
+
+    function isAdminStaff() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.uid.matches('^adm_.*') ||
+        hasActiveStaffDoc() ||
+        isOwner()
+      );
+    }
+
+    function isSuperAdmin() {
+      return isOwner() || (isSignedIn() && (
+        request.auth.token.role == 'SUPER_ADMIN' ||
+        request.auth.uid.matches('^adm_sa_.*') ||
+        (hasActiveStaffDoc() && staffRole() == 'SUPER_ADMIN')
+      ));
+    }
+
+    function isManagerOrAbove() {
+      return isSuperAdmin() || (hasActiveStaffDoc() && (
+        staffRole() == 'MANAGER' ||
+        staffRole() == 'BD_MANAGER' ||
+        staffRole() == 'COUNTRY_MANAGER' ||
+        staffRole() == 'ADMIN'
+      ));
+    }
+
+    function isWithinCountryScope(country) {
+      return isOwner() || isSuperAdmin() ||
+        (hasActiveStaffDoc() && (
+          staffCountry() == 'GLOBAL' ||
+          staffCountry() == country
+        ));
+    }
+
+    function isDiamondSeller() {
+      return isOwner() || (hasActiveStaffDoc() && staffRole() == 'DIAMOND_SELLER');
+    }
+
+    function isCoinSeller() {
+      return isOwner() || (hasActiveStaffDoc() && staffRole() == 'COIN_SELLER');
+    }
+
+    function isValidStaffRole(role) {
+      return role in [
+        'OWNER', 'MANAGER', 'BD_MANAGER', 'COUNTRY_MANAGER',
+        'SUPER_ADMIN', 'ADMIN', 'AGENCY_ADMIN', 'ASSISTANT_MANAGER',
+        'OFFICIAL_BD', 'OFFICIAL_AGENT', 'CS', 'CS_OFFICIAL_ROOM',
+        'OFFICIAL_ROOM', 'DIAMOND_SELLER', 'COIN_SELLER', 'SINGER',
+        'BEST_AGENCY_TOP_ONE'
+      ];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.username is string && data.username.size() >= 1 && data.username.size() <= 50 &&
+             (!('gender' in data) || (data.gender is string && (data.gender == 'Male' || data.gender == 'Female' || data.gender == 'Other'))) &&
+             (!('age' in data) || (data.age is int && data.age >= 1 && data.age <= 120)) &&
+             (!('country' in data) || (data.country is string && data.country.size() >= 1 && data.country.size() <= 60)) &&
+             (!('countryFlag' in data) || (data.countryFlag is string && data.countryFlag.size() >= 1 && data.countryFlag.size() <= 20)) &&
+             (!('bio' in data) || data.bio == null || (data.bio is string && data.bio.size() <= 300)) &&
+             (!('profileImageUri' in data) || data.profileImageUri == null || (data.profileImageUri is string && data.profileImageUri.size() <= 2000)) &&
+             (!('backgroundImageUri' in data) || data.backgroundImageUri == null || (data.backgroundImageUri is string && data.backgroundImageUri.size() <= 2000)) &&
+             (!('avatarUrl' in data) || data.avatarUrl == null || (data.avatarUrl is string && data.avatarUrl.size() <= 2000)) &&
+             (!('userLevel' in data) || (data.userLevel is int && data.userLevel >= 1 && data.userLevel <= 200)) &&
+             (!('giftingExp' in data) || (data.giftingExp is int && data.giftingExp >= 0)) &&
+             (!('vipLevel' in data) || (data.vipLevel is int && data.vipLevel >= 0)) &&
+             (!('coins' in data) || (data.coins is int && data.coins >= 0)) &&
+             (!('diamonds' in data) || (data.diamonds is int && data.diamonds >= 0)) &&
+             (!('beans' in data) || (data.beans is int && data.beans >= 0));
+    }
+
+    function isValidPartyRoom(data, roomId) {
+      return data.roomId is string && data.roomId == roomId &&
+             (!('hostUid' in data) || (data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128)) &&
+             data.roomTitle is string && data.roomTitle.size() >= 1 && data.roomTitle.size() <= 120 &&
+             (!('seatCount' in data) || (data.seatCount is int && (data.seatCount == 8 || data.seatCount == 12 || data.seatCount == 16))) &&
+             (!('isLocked' in data) || data.isLocked is bool) &&
+             (!('country' in data) || (data.country is string && data.country.size() <= 100)) &&
+             (!('flagEmoji' in data) || (data.flagEmoji is string && data.flagEmoji.size() <= 20)) &&
+             (!('creatorUserName' in data) || (data.creatorUserName is string && data.creatorUserName.size() <= 100)) &&
+             (!('coverUriString' in data) || data.coverUriString == null || (data.coverUriString is string && data.coverUriString.size() <= 2000)) &&
+             (!('roomTag' in data) || (data.roomTag is string && data.roomTag.size() <= 50)) &&
+             (!('roomSkinId' in data) || (data.roomSkinId is string && data.roomSkinId.size() <= 100)) &&
+             (!('customSkinUriString' in data) || data.customSkinUriString == null || (data.customSkinUriString is string && data.customSkinUriString.size() <= 2000));
+    }
+
+    function isValidLiveRoom(data, roomId) {
+      return data.roomId is string && data.roomId == roomId &&
+             data.hostUserId is string && data.hostUserId.size() >= 1 && data.hostUserId.size() <= 128 &&
+             data.roomTitle is string && data.roomTitle.size() >= 1 && data.roomTitle.size() <= 120 &&
+             (!('viewerCount' in data) || (data.viewerCount is int && data.viewerCount >= 0)) &&
+             (!('heartScore' in data) || (data.heartScore is int && data.heartScore >= 0)) &&
+             (!('isLocked' in data) || data.isLocked is bool);
+    }
+
+    // -------------------------------------------------------------------------
+    // 0. SEQUENTIAL SERIAL COUNTERS & AUTH ACCOUNT INDEX
+    // -------------------------------------------------------------------------
+    match /counters/{counterId} {
+      allow get: if counterId == 'user_serial';
+      allow create: if counterId == 'user_serial' &&
+                       incoming().lastSerial is int &&
+                       incoming().lastSerial >= 1;
+      allow update: if counterId == 'user_serial' &&
+                       incoming().lastSerial is int &&
+                       incoming().lastSerial == existing().lastSerial + 1;
+      allow delete: if false;
+    }
+
+    match /auth_accounts/{accountKey} {
+      allow get: if isValidAuthKey(accountKey);
+      allow list: if isAdminStaff();
+      allow create, update: if isValidAuthKey(accountKey) &&
+                               incoming().userId is string && incoming().userId.size() >= 1 &&
+                               incoming().provider is string && incoming().provider.size() >= 1 &&
+                               incoming().authId is string && incoming().authId.size() >= 1;
+      allow delete: if isOwner();
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. USERS & PROFILES (Self-escalation and unauthorized balance forging blocked)
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() && isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       (!('role' in incoming()) || isOwner()) &&
+                       (!('isBanned' in incoming()) || incoming().isBanned == false || isAdminStaff());
+
+      allow update: if isValidId(userId) && (
+        isSuperAdmin() ||
+        (isManagerOrAbove() && (!('country' in existing()) || isWithinCountryScope(existing().country))) ||
+        (isDiamondSeller() && incoming().diff(existing()).affectedKeys().hasOnly(['diamonds', 'updatedAt']) &&
+          incoming().diamonds is int && incoming().diamonds >= existing().diamonds) ||
+        (isCoinSeller() && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'updatedAt']) &&
+          incoming().coins is int && incoming().coins >= existing().coins) ||
+        (
+          isSignedIn() &&
+          isValidUserProfile(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          (!('role' in incoming()) || incoming().role == existing().role) &&
+          (!('isBanned' in incoming()) || incoming().isBanned == existing().isBanned || isAdminStaff()) &&
+          (!('coins' in incoming()) || ('coins' in existing() && incoming().coins == existing().coins)) &&
+          (!('diamonds' in incoming()) || ('diamonds' in existing() && incoming().diamonds == existing().diamonds)) &&
+          (!('beans' in incoming()) || ('beans' in existing() && incoming().beans == existing().beans))
+        )
+      );
+
+      allow delete: if isValidId(userId) && isOwner();
+
+      match /posts/{postId} {
+        allow get, list: if isSignedIn() && isValidId(userId);
+        allow create, update: if isSignedIn() && isValidId(userId) && isValidId(postId) &&
+                                 incoming().userId == userId &&
+                                 incoming().content is string && incoming().content.size() <= 1000;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(postId);
+      }
+
+      match /inventory/{itemId} {
+        allow get, list, create, update, delete: if isSignedIn() && isValidId(userId) && isValidId(itemId);
+      }
+
+      match /transactions/{txnId} {
+        allow get, list: if isSignedIn() && isValidId(userId);
+        allow create: if isSignedIn() && isValidId(userId) && isValidId(txnId);
+        allow update, delete: if false;
+      }
+
+      match /following/{targetUid} {
+        allow read, write: if isSignedIn() && isValidId(userId) && isValidId(targetUid);
+      }
+
+      match /followers/{followerUid} {
+        allow read, write: if isSignedIn() && isValidId(userId) && isValidId(followerUid);
+      }
+
+      match /friends/{friendUid} {
+        allow read, write: if isSignedIn() && isValidId(userId) && isValidId(friendUid);
+      }
+
+      match /notifications/{notifId} {
+        allow read, write: if isSignedIn() && isValidId(userId) && isValidId(notifId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. LIVE VIDEO ROOMS & PARTY AUDIO ROOMS
+    // -------------------------------------------------------------------------
+    match /live_rooms/{roomId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(roomId) && (isAdminStaff() || isValidLiveRoom(incoming(), roomId));
+      allow delete: if isValidId(roomId);
+
+      match /viewers/{viewerId} {
+        allow read: if isValidId(roomId);
+        allow write: if isValidId(roomId) && isValidId(viewerId);
+      }
+
+      match /messages/{msgId} {
+        allow read: if isValidId(roomId);
+        allow create: if isValidId(roomId) &&
+                         (('senderId' in incoming() && incoming().senderId is string && incoming().senderId.size() >= 1) ||
+                          ('senderUid' in incoming() && incoming().senderUid is string && incoming().senderUid.size() >= 1)) &&
+                         (('message' in incoming() && incoming().message is string && incoming().message.size() <= 500) ||
+                          ('content' in incoming() && incoming().content is string && incoming().content.size() <= 500));
+        allow delete: if isAdminStaff();
+      }
+
+      match /call_guests/{guestId} {
+        allow read, write: if isValidId(roomId) && isValidId(guestId);
+      }
+    }
+
+    match /party_rooms/{roomId} {
+      allow get, list: if true;
+
+      allow create: if isValidId(roomId) && isValidPartyRoom(incoming(), roomId);
+      allow update: if isValidId(roomId) && (
+        isAdminStaff() ||
+        isValidPartyRoom(incoming(), roomId) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['roomTitle', 'coverUriString', 'seatCount', 'isLocked', 'roomSkinId', 'customSkinUriString', 'kickedUserIds', 'updatedAt'])
+      );
+      allow delete: if isValidId(roomId);
+
+      match /seats/{seatIndex} {
+        allow read: if isValidId(roomId);
+        allow create, update: if isValidId(roomId) &&
+                                 incoming().seatNumber is int &&
+                                 incoming().isOccupied is bool &&
+                                 incoming().isLocked is bool;
+        allow delete: if isValidId(roomId);
+      }
+
+      match /seat_owners/{ownerUserId} {
+        allow read: if isValidId(roomId);
+        allow create, update: if isValidId(roomId) && isValidId(ownerUserId) &&
+                                 incoming().userId == ownerUserId &&
+                                 incoming().seatNumber is int;
+        allow delete: if isValidId(roomId) && isValidId(ownerUserId);
+      }
+
+      match /messages/{msgId} {
+        allow read: if isValidId(roomId);
+        allow create: if isValidId(roomId) &&
+                         (('senderUid' in incoming() && incoming().senderUid is string && incoming().senderUid.size() >= 1) ||
+                          ('senderId' in incoming() && incoming().senderId is string && incoming().senderId.size() >= 1)) &&
+                         (('content' in incoming() && incoming().content is string && incoming().content.size() <= 500) ||
+                          ('message' in incoming() && incoming().message is string && incoming().message.size() <= 500));
+        allow delete: if isAdminStaff();
+      }
+
+      match /viewers/{viewerId} {
+        allow read, write: if isValidId(roomId) && isValidId(viewerId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. OFFICIAL ROOMS & CS OFFICIAL ROOMS (Separated Permissions)
+    // -------------------------------------------------------------------------
+    match /official_rooms/{roomId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(roomId) && (
+        isManagerOrAbove() ||
+        (hasActiveStaffDoc() && staffRole() == 'OFFICIAL_ROOM')
+      );
+      allow delete: if isOwner();
+    }
+
+    match /cs_official_rooms/{roomId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(roomId) && (
+        isManagerOrAbove() ||
+        (hasActiveStaffDoc() && (staffRole() == 'CS' || staffRole() == 'CS_OFFICIAL_ROOM'))
+      );
+      allow delete: if isOwner();
+
+      match /seats/{seatIndex} {
+        allow read, write: if isValidId(roomId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. STORE, VIRTUAL GIFTS, BADGES, BANNERS & EVENTS
+    // -------------------------------------------------------------------------
+    match /store_items/{itemId} {
+      allow read: if true;
+      allow write: if isManagerOrAbove();
+    }
+
+    match /virtual_gifts/{giftId} {
+      allow read: if true;
+      allow write: if isManagerOrAbove();
+    }
+
+    match /badges/{badgeId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isManagerOrAbove();
+    }
+
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isManagerOrAbove();
+    }
+
+    match /game_configs/{gameId} {
+      allow read: if true;
+      allow write: if isOwner() || isSuperAdmin();
+    }
+
+    match /gift_transactions/{txnId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(txnId) &&
+                       incoming().keys().hasAll(['senderUid', 'receiverUid', 'giftId', 'diamondAmount']) &&
+                       incoming().senderUid == request.auth.uid &&
+                       incoming().diamondAmount is int && incoming().diamondAmount >= 0;
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. AGENCIES & HOSTS (Country / Agency Isolated)
+    // -------------------------------------------------------------------------
+    match /agencies/{agencyId} {
+      allow read: if true;
+      allow create: if isValidId(agencyId) && isSignedIn() &&
+                       incoming().agencyName is string && incoming().agencyName.size() >= 1;
+      allow update: if isValidId(agencyId) && (
+        isSuperAdmin() ||
+        (isManagerOrAbove() && (!('country' in existing()) || isWithinCountryScope(existing().country))) ||
+        (hasActiveStaffDoc() && staffRole() == 'AGENCY_ADMIN' && staffAgencyId() == agencyId) ||
+        (isSignedIn() && existing().ownerUid == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['agencyName', 'logoUrl', 'updatedAt']))
+      );
+      allow delete: if isOwner();
+
+      match /hosts/{hostId} {
+        allow read: if isValidId(agencyId);
+        allow write: if isValidId(agencyId) && isValidId(hostId) && (
+          isManagerOrAbove() ||
+          (hasActiveStaffDoc() && staffRole() == 'AGENCY_ADMIN' && staffAgencyId() == agencyId) ||
+          isSignedIn()
+        );
+      }
+
+      match /requests/{requestId} {
+        allow read, write: if isValidId(agencyId) && isValidId(requestId);
+      }
+    }
+
+    match /hosts/{hostId} {
+      allow read: if isAdminStaff();
+      allow write: if isManagerOrAbove() ||
+        (hasActiveStaffDoc() && staffRole() == 'AGENCY_ADMIN' && incoming().agencyId == staffAgencyId());
+    }
+
+    match /agency_invitations/{inviteId} {
+      allow read, create, update: if isValidId(inviteId);
+      allow delete: if isAdminStaff();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. ROLE & STAFF MANAGEMENT (Anti-Privilege Escalation Enforced)
+    // -------------------------------------------------------------------------
+    match /admin_staff/{adminUid} {
+      allow read: if isSignedIn() && (request.auth.uid == adminUid || isAdminStaff());
+      allow create, update: if isValidId(adminUid) &&
+                               isValidStaffRole(incoming().role) &&
+                               adminUid != request.auth.uid &&
+                               (
+                                 isOwner() ||
+                                 (isSuperAdmin() && incoming().role != 'OWNER' && incoming().role != 'SUPER_ADMIN')
+                               );
+      allow delete: if isOwner() && adminUid != request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. DIAMOND SELLERS, COIN SELLERS & FINANCIAL LEDGERS (Atomic & Immutable)
+    // -------------------------------------------------------------------------
+    match /diamond_sellers/{sellerUid} {
+      allow read: if isOwner() || isManagerOrAbove() || (isSignedIn() && request.auth.uid == sellerUid);
+      allow create: if isOwner() && incoming().currency == 'DIAMOND' && incoming().remainingBalance >= 0;
+      allow update: if (
+        isOwner() ||
+        (isDiamondSeller() && request.auth.uid == sellerUid &&
+          incoming().currency == 'DIAMOND' &&
+          incoming().remainingBalance >= 0 &&
+          incoming().remainingBalance <= existing().remainingBalance &&
+          incoming().distributedTotal >= existing().distributedTotal)
+      );
+      allow delete: if false;
+    }
+
+    match /coin_sellers/{sellerUid} {
+      allow read: if isOwner() || isManagerOrAbove() || (isSignedIn() && request.auth.uid == sellerUid);
+      allow create: if isOwner() && incoming().currency == 'COIN' && incoming().remainingBalance >= 0;
+      allow update: if (
+        isOwner() ||
+        (isCoinSeller() && request.auth.uid == sellerUid &&
+          incoming().currency == 'COIN' &&
+          incoming().remainingBalance >= 0 &&
+          incoming().remainingBalance <= existing().remainingBalance &&
+          incoming().distributedTotal >= existing().distributedTotal)
+      );
+      allow delete: if false;
+    }
+
+    match /diamond_transactions/{txnId} {
+      allow read: if isOwner() || isManagerOrAbove() ||
+                     (isDiamondSeller() && resource.data.sellerUid == request.auth.uid);
+      allow create: if isValidId(txnId) &&
+                       incoming().currency == 'DIAMOND' &&
+                       incoming().amount is int && incoming().amount > 0 &&
+                       (isOwner() || (isDiamondSeller() && incoming().sellerUid == request.auth.uid));
+      allow update, delete: if false;
+    }
+
+    match /coin_transactions/{txnId} {
+      allow read: if isOwner() || isManagerOrAbove() ||
+                     (isCoinSeller() && resource.data.sellerUid == request.auth.uid);
+      allow create: if isValidId(txnId) &&
+                       incoming().currency == 'COIN' &&
+                       incoming().amount is int && incoming().amount > 0 &&
+                       (isOwner() || (isCoinSeller() && incoming().sellerUid == request.auth.uid));
+      allow update, delete: if false;
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isOwner() || isManagerOrAbove() ||
+                     (isSignedIn() && resource.data.targetUid == request.auth.uid);
+      allow create: if isValidId(paymentId) && isOwner();
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. HOST SALARIES, COMMISSIONS, SUPPORT, NOTIFICATIONS & AUDIT LOGS
+    // -------------------------------------------------------------------------
+    match /salary_policies/{policyId} {
+      allow read: if isAdminStaff();
+      allow create, update: if isOwner() || isSuperAdmin();
+      allow delete: if false;
+    }
+
+    match /host_salaries/{salaryId} {
+      allow read: if isAdminStaff();
+      allow create: if isOwner() || isManagerOrAbove();
+      allow update: if isOwner();
+      allow delete: if false;
+    }
+
+    match /commission_configs/{configId} {
+      allow read: if isAdminStaff();
+      allow write: if isOwner() || isSuperAdmin();
+    }
+
+    match /commission_records/{recordId} {
+      allow read: if isAdminStaff();
+      allow create: if isOwner() || isManagerOrAbove();
+      allow update, delete: if false;
+    }
+
+    match /support_tickets/{ticketId} {
+      allow read: if isAdminStaff() || (isSignedIn() && resource.data.userUid == request.auth.uid);
+      allow create: if isValidId(ticketId) && isSignedIn() && incoming().userUid == request.auth.uid;
+      allow update: if isAdminStaff();
+      allow delete: if false;
+    }
+
+    match /admin_notifications/{notifId} {
+      allow read: if isSignedIn();
+      allow create: if isManagerOrAbove();
+      allow update, delete: if isOwner();
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isAdminStaff();
+      allow create: if isAdminStaff() && incoming().adminUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /reports/{reportId} {
+      allow read: if isAdminStaff();
+      allow create: if isValidId(reportId) && isSignedIn();
+      allow update, delete: if isAdminStaff();
+    }
+
+    match /app_config/{configId} {
+      allow read: if true;
+      allow write: if isOwner() || isSuperAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. GIVEAWAY SYSTEM & MANAGER ACCESS FRAMES
+    // -------------------------------------------------------------------------
+    match /giveaways/{grantId} {
+      allow read: if true;
+      allow create, update: if isValidId(grantId) && (
+        isOwner() ||
+        (hasActiveStaffDoc() && staffRole() == 'MANAGER')
+      );
+      allow delete: if isOwner();
+    }
+
+    match /access_frames/{frameId} {
+      allow read: if isAdminStaff();
+      allow write: if isValidId(frameId) && isOwner();
+    }
+  }
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Priya Live — Owner Control Panel & Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="login-view" class="login-shell">
+    <div class="login-card">
+      <div class="brand-badge">👑</div>
+      <h1>PRIYA LIVE PANEL</h1>
+      <p class="subtitle">Authorized Owner, Management & Seller Control Center</p>
+      <div id="login-error" class="alert-error hidden"></div>
+      <form id="login-form">
+        <label for="login-email">Email Address</label>
+        <input id="login-email" type="email" required placeholder="owner@yourdomain.com" autocomplete="email" />
+
+        <label for="login-password">Password</label>
+        <div class="password-row">
+          <input id="login-password" type="password" required placeholder="Enter Firebase account password" autocomplete="current-password" />
+          <button type="button" id="toggle-pwd-btn" class="btn-ghost" aria-label="Show or hide password">Show</button>
+        </div>
+
+        <div class="forgot-row">
+          <button type="button" id="forgot-pwd-btn" class="btn-link">Forgot Password?</button>
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn-gold">LOGIN TO PANEL</button>
+      </form>
+      <p class="footnote">Protected by Firebase Authentication &amp; Firestore Zero-Trust Security Rules.</p>
+    </div>
+  </div>
+
+  <div id="panel-view" class="panel-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-title">PRIYA LIVE PANEL</div>
+        <div id="staff-name" class="staff-name">-</div>
+        <div class="role-row">
+          <span id="staff-role-pill" class="pill-gold">-</span>
+          <span id="staff-country-pill" class="pill-cyan">-</span>
+        </div>
+      </div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <button id="signout-btn" class="btn-danger-outline">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="section-title">Overview &amp; BD</h2>
+          <span id="section-subtitle" class="muted">Real-time Firebase Telemetry (Zero Fake Data)</span>
+        </div>
+        <div class="topbar-actions">
+          <select id="country-filter" class="select-input">
+            <option value="ALL">All Countries (Global)</option>
+            <option value="Bangladesh">Bangladesh</option>
+            <option value="India">India</option>
+            <option value="Pakistan">Pakistan</option>
+            <option value="UAE">UAE</option>
+            <option value="Saudi Arabia">Saudi Arabia</option>
+            <option value="Malaysia">Malaysia</option>
+          </select>
+          <button id="refresh-btn" class="btn-gold-sm">Sync Live Data</button>
+        </div>
+      </header>
+
+      <div id="feedback-toast" class="toast hidden"></div>
+      <section id="section-content" class="content-area"></section>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Bag</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background-color: #07070D;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            justify-content: center;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        /* Main Mobile App Shell (#0D0D16 + Top-Right Warm/Purple Ambient Glow #261C2E) */
+        .bag-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background-color: #0D0D16;
+            background-image:
+                radial-gradient(ellipse 85% 32% at 88% 2%, rgba(72, 48, 78, 0.58) 0%, rgba(38, 28, 46, 0.34) 48%, transparent 82%),
+                radial-gradient(ellipse 65% 24% at 32% 0%, rgba(44, 52, 92, 0.35) 0%, transparent 75%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.92);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Hero Callout Pills (#1B1B26 background, #7B8196 text) */
+        .hero-callout-pill {
+            background-color: #1B1B26;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #7B8196;
+            font-size: 10px;
+            font-weight: 500;
+            line-height: 1;
+            padding: 5.5px 9px;
+            border-radius: 6px;
+            position: relative;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-callout-pill::before {
+            content: '';
+            position: absolute;
+            left: -3.5px;
+            bottom: 4.5px;
+            width: 6px;
+            height: 6px;
+            background-color: #1B1B26;
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transform: rotate(45deg);
+        }
+
+        /* Active Tab Centered 14px x 2.5px Gradient Underline Pill */
+        .tab-underline {
+            width: 14px;
+            height: 2.5px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #E85DFB, #5CE1E6);
+            margin: 6px auto 0 auto;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
+        /* Neon Empty-State Speech-Bubble Glow */
+        .neon-empty-icon {
+            filter: drop-shadow(0 0 9px rgba(92, 225, 230, 0.34)) drop-shadow(0 0 13px rgba(232, 93, 251, 0.24));
+        }
+
+        /* Dynamic Owned Bag Item Card */
+        .bag-item-card {
+            background-color: #151521;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .bag-item-card:active {
+            transform: scale(0.98);
+        }
+        .bag-item-card.equipped {
+            border-color: rgba(92, 225, 230, 0.55);
+            background-color: #191928;
+        }
+
+        /* Equip / Equipped Pill Button */
+        .equip-btn {
+            margin-top: 10px;
+            width: 100%;
+            height: 28px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #232334;
+            color: #D2D2E0;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+        .equip-btn.active {
+            background: linear-gradient(90deg, #ED5CF6 0%, #58C8F6 100%);
+            color: #FFFFFF;
+            border-color: transparent;
+        }
+
+        /* Bottom Fixed Store Button (calc(100% - 40px), max-width 390px, height 48px, border-radius 24px) */
+        .store-cta-btn {
+            width: calc(100% - 40px);
+            max-width: 390px;
+            height: 48px;
+            border-radius: 24px;
+            background: linear-gradient(90deg, #ED5CF6 0%, #58C8F6 100%);
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            margin: 0 auto;
+            box-shadow: 0 6px 24px rgba(154, 142, 248, 0.2);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .store-cta-btn:active {
+            transform: scale(0.985);
+            opacity: 0.92;
+        }
+
+        /* Toast Pill */
+        .bag-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.94);
+            background: rgba(24, 24, 36, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 60;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            white-space: nowrap;
+        }
+        .bag-toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="bag-shell">
+
+    <!-- =========================================================
+         TOP HEADER: Back Chevron '<' + Bold White Title 'My Bag' (18px, 600)
+         ========================================================= -->
+    <header style="padding: 16px 18px 8px;" class="flex items-center sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+            <button onclick="handleBackClick()" aria-label="Back" class="w-7 h-7 -ml-1.5 flex items-center justify-center text-[#FFFFFF] active:opacity-70 transition cursor-pointer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <h1 class="text-[18px] font-semibold text-[#FFFFFF] tracking-tight leading-none">My Bag</h1>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         UPPER SHOWCASE AREA (~175px Height)
+         Switches smoothly between Sports Car Showcase & Frame Circular Preview
+         ========================================================= -->
+    <section aria-label="Showcase Preview" class="w-full h-[175px] px-4 flex items-center justify-center relative">
+
+        <!-- STATE A: Default Showcase (Cars, Profile, Theme, VIP, Lucky ID) -->
+        <div id="showcaseDefault" class="relative w-[312px] h-[142px] flex items-center justify-center">
+            <!-- Pure SVG Silver-White Futuristic Sports Car Angled Forward-Left (Zero Mascot) -->
+            <svg width="224" height="128" viewBox="0 0 260 146" fill="none" class="-ml-11 drop-shadow-[0_14px_22px_rgba(0,0,0,0.68)]">
+                <defs>
+                    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#000000" stop-opacity="0.75"/>
+                        <stop offset="70%" stop-color="#000000" stop-opacity="0.3"/>
+                        <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="silverShell" x1="32" y1="36" x2="218" y2="114" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="46%" stop-color="#E2E6F2"/>
+                        <stop offset="84%" stop-color="#B5BDD2"/>
+                        <stop offset="100%" stop-color="#8790AA"/>
+                    </linearGradient>
+                    <linearGradient id="hoodHighlight" x1="50" y1="52" x2="184" y2="96" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                        <stop offset="100%" stop-color="#C8D0E4" stop-opacity="0.22"/>
+                    </linearGradient>
+                    <linearGradient id="cockpitCanopy" x1="78" y1="38" x2="178" y2="66" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2D324A"/>
+                        <stop offset="55%" stop-color="#151826"/>
+                        <stop offset="100%" stop-color="#0B0C14"/>
+                    </linearGradient>
+                    <linearGradient id="neonTrimLine" x1="36" y1="95" x2="214" y2="95" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#5CE1E6"/>
+                        <stop offset="100%" stop-color="#E85DFB"/>
+                    </linearGradient>
+                    <linearGradient id="ledBeam" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#5CE1E6"/>
+                        <stop offset="100%" stop-color="#FFFFFF"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Ground Shadow -->
+                <ellipse cx="128" cy="122" rx="108" ry="14" fill="url(#floorShadow)"/>
+
+                <!-- Rear Aero Wing -->
+                <path d="M188 57 L219 49 L225 55 L195 64 Z" fill="#C6CDE0" stroke="#FFFFFF" stroke-width="0.7"/>
+                <path d="M196 62 L200 70" stroke="#8790AA" stroke-width="2.5" stroke-linecap="round"/>
+
+                <!-- Sculpted Supercar Chassis -->
+                <path d="M25 99 C25 87, 41 77, 67 71 L93 46 C103 39, 134 38, 156 45 L195 63 C215 68, 229 77, 231 89 L229 102 C228 107, 221 110, 213 110 L37 110 C29 110, 25 105, 25 99 Z" fill="url(#silverShell)"/>
+
+                <!-- Hood & Fender Reflection -->
+                <path d="M33 94 C51 81, 85 75, 128 78 L173 73 C197 72, 216 78, 225 88 L217 98 L37 100 Z" fill="url(#hoodHighlight)"/>
+
+                <!-- Clean Tinted Panoramic Cockpit Glass (Empty Sleek Interior) -->
+                <path d="M75 69 L97 48 C107 42, 134 42, 152 48 L183 64 C159 69, 114 71, 75 69 Z" fill="url(#cockpitCanopy)" stroke="#9AA4C0" stroke-width="0.9"/>
+                <path d="M97 52 L128 49 L116 62 L87 64 Z" fill="#FFFFFF" fill-opacity="0.16"/>
+
+                <!-- Front Carbon Splitter & Intakes -->
+                <path d="M27 101 L84 104 L92 109 L33 109 C29 109, 27 105, 27 101 Z" fill="#161722"/>
+                <path d="M35 97 L78 99 L74 104 L37 103 Z" fill="#10111A"/>
+                <path d="M126 83 L166 77 L160 97 L122 98 Z" fill="#181A28"/>
+
+                <!-- Cyan-to-Magenta Accent Pin-Stripe -->
+                <path d="M33 101 L186 100" stroke="url(#neonTrimLine)" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.88"/>
+
+                <!-- LED Headlights -->
+                <path d="M32 88 L56 85 L52 90 L30 92 Z" fill="url(#ledBeam)"/>
+                <path d="M84 87 L106 83 L104 88 L82 91 Z" fill="url(#ledBeam)"/>
+
+                <!-- Front Alloy Wheel -->
+                <g>
+                    <circle cx="105" cy="107" r="17" fill="#13141E" stroke="#2D3145" stroke-width="2"/>
+                    <circle cx="105" cy="107" r="11" fill="#222536" stroke="#CBD2E6" stroke-width="1.3"/>
+                    <circle cx="105" cy="107" r="4" fill="#5CE1E6"/>
+                    <line x1="105" y1="96" x2="105" y2="118" stroke="#9AA4C0" stroke-width="1.2"/>
+                    <line x1="94" y1="107" x2="116" y2="107" stroke="#9AA4C0" stroke-width="1.2"/>
+                    <line x1="97" y1="99" x2="113" y2="115" stroke="#9AA4C0" stroke-width="1"/>
+                    <line x1="113" y1="99" x2="97" y2="115" stroke="#9AA4C0" stroke-width="1"/>
+                </g>
+
+                <!-- Rear Alloy Wheel -->
+                <g>
+                    <circle cx="194" cy="104" r="15.5" fill="#13141E" stroke="#2D3145" stroke-width="2"/>
+                    <circle cx="194" cy="104" r="10" fill="#222536" stroke="#CBD2E6" stroke-width="1.3"/>
+                    <circle cx="194" cy="104" r="3.6" fill="#E85DFB"/>
+                    <line x1="194" y1="94" x2="194" y2="114" stroke="#9AA4C0" stroke-width="1.2"/>
+                    <line x1="184" y1="104" x2="204" y2="104" stroke="#9AA4C0" stroke-width="1.2"/>
+                </g>
+            </svg>
+
+            <!-- Three Stacked Dark Translucent Rounded Pills on the Right -->
+            <div class="absolute right-[2px] top-[14px] flex flex-col items-start gap-[9px]">
+                <div class="hero-callout-pill">Get VIP/Frame</div>
+                <div class="hero-callout-pill ml-3">Lucky ID/Car!</div>
+                <div class="hero-callout-pill ml-7">Theme</div>
+            </div>
+        </div>
+
+        <!-- STATE B: Frame Tab Showcase (104px Circular Avatar Frame Preview matching 27219.png) -->
+        <div id="showcaseFrame" class="hidden flex-col items-center justify-center relative">
+            <div class="relative w-[118px] h-[118px] flex items-center justify-center">
+                <!-- Ornate Metallic-Neon Avatar Frame Ring SVG -->
+                <svg width="118" height="118" viewBox="0 0 118 118" fill="none" class="absolute inset-0">
+                    <defs>
+                        <linearGradient id="frameRingGrad" x1="10" y1="10" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#5CE1E6"/>
+                            <stop offset="50%" stop-color="#C8B6FF"/>
+                            <stop offset="100%" stop-color="#E85DFB"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Outer Metallic-Neon Ring -->
+                    <circle cx="59" cy="59" r="54.5" stroke="url(#frameRingGrad)" stroke-width="2.4"/>
+                    <circle cx="59" cy="59" r="51" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="0.9"/>
+                    <!-- Top Crown Gem Accent -->
+                    <polygon points="59,1 63,6 59,10 55,6" fill="#5CE1E6"/>
+                    <circle cx="20" cy="21" r="2.2" fill="#E85DFB"/>
+                    <circle cx="98" cy="21" r="2.2" fill="#5CE1E6"/>
+                </svg>
+
+                <!-- 104px Circular Avatar Backdrop (#B9D9F3) + Clean Minimalist Geometric Silhouette -->
+                <div class="w-[104px] h-[104px] rounded-full bg-[#B9D9F3] overflow-hidden flex items-end justify-center relative shadow-inner">
+                    <svg width="104" height="104" viewBox="0 0 104 104" fill="none">
+                        <!-- Minimalist Geometric User Head -->
+                        <circle cx="52" cy="40" r="18" fill="#4676A8"/>
+                        <!-- Minimalist Geometric Shoulders / Torso -->
+                        <path d="M20 96 C20 75, 34 64, 52 64 C70 64, 84 75, 84 96 Z" fill="#2F5988"/>
+                        <!-- Subtle Highlight Arc -->
+                        <path d="M44 31 C47 28, 54 28, 58 31" stroke="#8AB7E3" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- =========================================================
+         HORIZONTAL CATEGORY TAB BAR (6 Evenly Spaced Tabs)
+         ========================================================= -->
+    <nav aria-label="Bag Categories" class="px-4 pt-1 pb-3 flex items-start justify-between overflow-x-auto no-scrollbar gap-2">
+        <button onclick="switchBagTab('cars')" id="tab-cars" class="shrink-0 flex flex-col items-center text-[14px] font-medium text-[#FFFFFF] transition cursor-pointer">
+            <span>Cars</span>
+            <span id="underline-cars" class="tab-underline"></span>
+        </button>
+
+        <button onclick="switchBagTab('profile')" id="tab-profile" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#9A9CAE] transition cursor-pointer">
+            <span>Profile</span>
+            <span id="underline-profile" class="tab-underline opacity-0"></span>
+        </button>
+
+        <button onclick="switchBagTab('frame')" id="tab-frame" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#9A9CAE] transition cursor-pointer">
+            <span>Frame</span>
+            <span id="underline-frame" class="tab-underline opacity-0"></span>
+        </button>
+
+        <button onclick="switchBagTab('theme')" id="tab-theme" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#9A9CAE] transition cursor-pointer">
+            <span>Theme</span>
+            <span id="underline-theme" class="tab-underline opacity-0"></span>
+        </button>
+
+        <button onclick="switchBagTab('vip')" id="tab-vip" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#9A9CAE] transition cursor-pointer">
+            <span>VIP</span>
+            <span id="underline-vip" class="tab-underline opacity-0"></span>
+        </button>
+
+        <button onclick="switchBagTab('luckyid')" id="tab-luckyid" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#9A9CAE] transition cursor-pointer">
+            <span>Lucky ID</span>
+            <span id="underline-luckyid" class="tab-underline opacity-0"></span>
+        </button>
+    </nav>
+
+    <!-- =========================================================
+         CENTER CONTENT / EMPTY STATE AREA & DYNAMIC OWNED ITEMS GRID
+         ========================================================= -->
+    <main class="flex-1 px-4 pt-2 pb-6 flex flex-col">
+
+        <!-- Default Empty State (Shown when active tab has 0 owned items) -->
+        <div id="emptyStateContainer" class="flex-1 flex flex-col items-center justify-center pb-10">
+            <!-- Centered Neon Cyan-to-Magenta Speech-Bubble Vector Icon with 3 Capsule Rays on Both Sides -->
+            <svg width="116" height="68" viewBox="0 0 124 72" fill="none" class="neon-empty-icon">
+                <defs>
+                    <linearGradient id="neonGhostGrad" x1="20" y1="10" x2="104" y2="62" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#E85DFB"/>
+                        <stop offset="50%" stop-color="#8B8DF8"/>
+                        <stop offset="100%" stop-color="#5CE1E6"/>
+                    </linearGradient>
+                    <linearGradient id="neonRayLeft" x1="8" y1="18" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#5CE1E6"/>
+                        <stop offset="100%" stop-color="#6FE7E1"/>
+                    </linearGradient>
+                    <linearGradient id="neonRayRight" x1="92" y1="18" x2="116" y2="54" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#5CE1E6"/>
+                        <stop offset="100%" stop-color="#6FE7E1"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Left 3 Capsule Rays -->
+                <rect x="13" y="19" width="16" height="4.2" rx="2.1" transform="rotate(26 13 19)" stroke="url(#neonRayLeft)" stroke-width="1.9"/>
+                <rect x="8" y="34" width="17" height="4.2" rx="2.1" stroke="url(#neonRayLeft)" stroke-width="1.9"/>
+                <rect x="12" y="51" width="16" height="4.2" rx="2.1" transform="rotate(-26 12 51)" stroke="url(#neonRayLeft)" stroke-width="1.9"/>
+
+                <!-- Center Speech-Bubble Ghost Outline -->
+                <path d="M62 12 C47.6 12, 36 22.7, 36 36 C36 49.3, 47.6 60, 62 60 L82 60 C84.5 60, 85.8 57.1, 84.1 55.2 L81.4 52.1 C85.5 47.8, 88 42.2, 88 36 C88 22.7, 76.4 12, 62 12 Z"
+                      stroke="url(#neonGhostGrad)"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"/>
+
+                <!-- Two Cyan Dots Inside -->
+                <circle cx="55.5" cy="35.5" r="2.3" fill="#5CE1E6"/>
+                <circle cx="68.5" cy="35.5" r="2.3" fill="#5CE1E6"/>
+
+                <!-- Right 3 Capsule Rays -->
+                <rect x="96" y="26" width="16" height="4.2" rx="2.1" transform="rotate(-26 96 26)" stroke="url(#neonRayRight)" stroke-width="1.9"/>
+                <rect x="99" y="34" width="17" height="4.2" rx="2.1" stroke="url(#neonRayRight)" stroke-width="1.9"/>
+                <rect x="97" y="44" width="16" height="4.2" rx="2.1" transform="rotate(26 97 44)" stroke="url(#neonRayRight)" stroke-width="1.9"/>
+            </svg>
+
+            <span class="mt-2.5 text-[13px] font-normal text-[#7E8294] tracking-wide">No data</span>
+        </div>
+
+        <!-- Clean Empty Dynamic Grid Container (Populated via window.MyBagApp.setBagItems) -->
+        <div id="bagGrid" class="hidden grid-cols-2 gap-3"></div>
+
+    </main>
+
+    <!-- =========================================================
+         BOTTOM FIXED CTA BUTTON ('Store')
+         ========================================================= -->
+    <footer style="padding-bottom: 24px;" class="w-full sticky bottom-0 z-20">
+        <button onclick="handleOpenStore()" class="store-cta-btn">
+            Store
+        </button>
+    </footer>
+
+    <!-- Subtle Feedback Toast -->
+    <div id="bagToast" class="bag-toast"></div>
+
+</div>
+
+<script>
+    /**
+     * =========================================================
+     * MY BAG STATE & BACKEND INTEGRATION API
+     * =========================================================
+     */
+    const MY_BAG_STATE = {
+        activeTab: 'cars',
+        inventory: {
+            cars: [],
+            profile: [],
+            frame: [],
+            theme: [],
+            vip: [],
+            luckyid: []
+        },
+        equippedIds: {
+            cars: null,
+            profile: null,
+            frame: null,
+            theme: null,
+            vip: null,
+            luckyid: null
+        },
+        callbacks: {
+            onEquipItem: null,
+            onOpenStore: null,
+            onBack: null
+        }
+    };
+
+    const CATEGORY_ALIAS_MAP = {
+        'cars': 'cars',
+        'profile': 'profile',
+        'frame': 'frame',
+        'theme': 'theme',
+        'vip': 'vip',
+        'luckyid': 'luckyid',
+        'lucky id': 'luckyid'
+    };
+
+    function normalizeCategoryKey(category) {
+        if (!category) return null;
+        return CATEGORY_ALIAS_MAP[String(category).trim().toLowerCase()] || null;
+    }
+
+    let toastTimer = null;
+    function showBagToast(message) {
+        const toast = document.getElementById('bagToast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 1600);
+    }
+
+    function handleBackClick() {
+        window.dispatchEvent(new CustomEvent('bag:back'));
+        if (typeof MY_BAG_STATE.callbacks.onBack === 'function') {
+            MY_BAG_STATE.callbacks.onBack();
+        }
+    }
+
+    function handleOpenStore() {
+        const detail = { category: MY_BAG_STATE.activeTab };
+        window.dispatchEvent(new CustomEvent('bag:open-store', { detail }));
+        if (typeof MY_BAG_STATE.callbacks.onOpenStore === 'function') {
+            MY_BAG_STATE.callbacks.onOpenStore(MY_BAG_STATE.activeTab);
+        } else {
+            showBagToast('Opening Store');
+        }
+    }
+
+    /* =========================================================
+       SWITCH CATEGORY TAB & UPDATE UPPER SHOWCASE
+       ========================================================= */
+    function switchBagTab(tabKey) {
+        const normalized = normalizeCategoryKey(tabKey);
+        if (!normalized) return;
+
+        MY_BAG_STATE.activeTab = normalized;
+        const allTabs = ['cars', 'profile', 'frame', 'theme', 'vip', 'luckyid'];
+
+        allTabs.forEach(key => {
+            const btn = document.getElementById('tab-' + key);
+            const underline = document.getElementById('underline-' + key);
+
+            if (key === normalized) {
+                btn.classList.remove('text-[#9A9CAE]', 'font-normal');
+                btn.classList.add('text-[#FFFFFF]', 'font-medium');
+                underline.classList.remove('opacity-0');
+                underline.classList.add('opacity-100');
+            } else {
+                btn.classList.remove('text-[#FFFFFF]', 'font-medium');
+                btn.classList.add('text-[#9A9CAE]', 'font-normal');
+                underline.classList.remove('opacity-100');
+                underline.classList.add('opacity-0');
+            }
+        });
+
+        // Switch Showcase Area: Frame tab shows 104px circular frame preview; all others show sports car showcase
+        const showcaseDefault = document.getElementById('showcaseDefault');
+        const showcaseFrame = document.getElementById('showcaseFrame');
+
+        if (normalized === 'frame') {
+            showcaseDefault.classList.add('hidden');
+            showcaseFrame.classList.remove('hidden');
+            showcaseFrame.classList.add('flex');
+        } else {
+            showcaseFrame.classList.add('hidden');
+            showcaseFrame.classList.remove('flex');
+            showcaseDefault.classList.remove('hidden');
+        }
+
+        renderActiveBagContent();
+    }
+
+    /* =========================================================
+       RENDER EMPTY STATE OR OWNED ITEMS GRID
+       ========================================================= */
+    function renderActiveBagContent() {
+        const currentTab = MY_BAG_STATE.activeTab;
+        const items = MY_BAG_STATE.inventory[currentTab] || [];
+        const equippedId = MY_BAG_STATE.equippedIds[currentTab];
+
+        const emptyContainer = document.getElementById('emptyStateContainer');
+        const gridContainer = document.getElementById('bagGrid');
+
+        if (items.length === 0) {
+            emptyContainer.classList.remove('hidden');
+            emptyContainer.classList.add('flex');
+            gridContainer.classList.add('hidden');
+            gridContainer.classList.remove('grid');
+            gridContainer.innerHTML = '';
+            return;
+        }
+
+        emptyContainer.classList.add('hidden');
+        emptyContainer.classList.remove('flex');
+        gridContainer.classList.remove('hidden');
+        gridContainer.classList.add('grid');
+
+        gridContainer.innerHTML = items.map(item => {
+            const isEquipped = item.equipped === true || (equippedId !== null && String(equippedId) === String(item.id));
+            return `
+                <div class="bag-item-card ${isEquipped ? 'equipped' : ''}">
+                    ${item.expiryText ? `
+                        <span class="self-end text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#222232] text-[#9A9CAE] mb-1">
+                            ${item.expiryText}
+                        </span>
+                    ` : ''}
+                    <div class="w-full h-[80px] flex items-center justify-center my-1 overflow-hidden">
+                        ${item.imageUrl
+                            ? `<img src="${item.imageUrl}" alt="${item.name}" class="max-h-full max-w-full object-contain">`
+                            : `<span class="text-[15px] font-bold tracking-wider text-[#FFFFFF]">${item.name}</span>`
+                        }
+                    </div>
+                    <div class="text-[13px] font-medium text-[#FFFFFF] text-center truncate w-full mt-1">
+                        ${item.name}
+                    </div>
+                    <button onclick="toggleEquipBagItem('${currentTab}', '${item.id}')" class="equip-btn ${isEquipped ? 'active' : ''}">
+                        ${isEquipped ? 'Equipped' : 'Equip'}
+                    </button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function toggleEquipBagItem(category, itemId) {
+        const items = MY_BAG_STATE.inventory[category] || [];
+        const currentEquipped = MY_BAG_STATE.equippedIds[category];
+        const nextEquippedId = (currentEquipped !== null && String(currentEquipped) === String(itemId)) ? null : itemId;
+
+        MY_BAG_STATE.equippedIds[category] = nextEquippedId;
+        items.forEach(item => {
+            item.equipped = (nextEquippedId !== null && String(item.id) === String(nextEquippedId));
+        });
+
+        renderActiveBagContent();
+        showBagToast(nextEquippedId !== null ? 'Equipped' : 'Unequipped');
+
+        const selectedItem = items.find(i => String(i.id) === String(itemId)) || null;
+        if (typeof MY_BAG_STATE.callbacks.onEquipItem === 'function') {
+            MY_BAG_STATE.callbacks.onEquipItem({
+                category,
+                itemId: nextEquippedId,
+                equipped: nextEquippedId !== null,
+                item: selectedItem
+            });
+        }
+    }
+
+    /* =========================================================
+       PUBLIC BACKEND INTEGRATION API (window.MyBagApp)
+       ========================================================= */
+    window.MyBagApp = {
+        setBagItems(category, items = []) {
+            const key = normalizeCategoryKey(category);
+            if (!key) return;
+            const list = Array.isArray(items) ? items : [];
+            MY_BAG_STATE.inventory[key] = list;
+
+            const preEquipped = list.find(i => i && i.equipped === true);
+            MY_BAG_STATE.equippedIds[key] = preEquipped ? preEquipped.id : null;
+
+            if (MY_BAG_STATE.activeTab === key) {
+                renderActiveBagContent();
+            }
+        },
+        selectTab(category) {
+            switchBagTab(category);
+        },
+        onEquipItem(callback) {
+            if (typeof callback === 'function') {
+                MY_BAG_STATE.callbacks.onEquipItem = callback;
+            }
+        },
+        onOpenStore(callback) {
+            if (typeof callback === 'function') {
+                MY_BAG_STATE.callbacks.onOpenStore = callback;
+            }
+        },
+        onBack(callback) {
+            if (typeof callback === 'function') {
+                MY_BAG_STATE.callbacks.onBack = callback;
+            }
+        }
+    };
+
+    window.onload = function () {
+        renderActiveBagContent();
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,82 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerOrPrivilegedStaff() {
+      return isSignedIn() &&
+        request.auth.token.role in ['OWNER', 'SUPER_ADMIN', 'MANAGER', 'ADMIN'];
+    }
+
+    function isImageUpload(maxSizeMb) {
+      return request.resource != null &&
+        request.resource.size <= maxSizeMb * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    // User avatars & profile covers: scoped by authenticated Firebase UID or owner/admin
+    match /avatars/{firebaseUid}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        (request.auth.uid == firebaseUid || isOwnerOrPrivilegedStaff()) &&
+        isImageUpload(10);
+    }
+
+    match /covers/{firebaseUid}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        (request.auth.uid == firebaseUid || isOwnerOrPrivilegedStaff()) &&
+        isImageUpload(15);
+    }
+
+    match /posts/{firebaseUid}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        (request.auth.uid == firebaseUid || isOwnerOrPrivilegedStaff()) &&
+        isImageUpload(20);
+    }
+
+    // Room covers & custom party room skins
+    match /room_covers/{firebaseUid}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        (request.auth.uid == firebaseUid || isOwnerOrPrivilegedStaff()) &&
+        isImageUpload(15);
+    }
+
+    // Agency logos & badges (authenticated uploader or privileged staff)
+    match /agencies/{agencyId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isImageUpload(10);
+    }
+
+    // Platform banners, store items, virtual gifts, VIP/profile frames (Admin/Owner/Manager only)
+    match /banners/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isOwnerOrPrivilegedStaff() && isImageUpload(15);
+    }
+
+    match /store_items/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isOwnerOrPrivilegedStaff() && isImageUpload(20);
+    }
+
+    match /virtual_gifts/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isOwnerOrPrivilegedStaff() && isImageUpload(20);
+    }
+
+    match /frames/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isOwnerOrPrivilegedStaff() && isImageUpload(15);
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

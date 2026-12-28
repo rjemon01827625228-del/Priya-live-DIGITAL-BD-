@@ -1,0 +1,652 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "counters": {
+      "user_serial": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.child('lastSerial').isNumber() && (!data.exists() ? newData.child('lastSerial').val() >= 100 : (newData.child('lastSerial').val() === data.child('lastSerial').val() + 1 || (data.child('lastSerial').val() < 99 && newData.child('lastSerial').val() === 100)))"
+      }
+    },
+
+    "presence": {
+      ".read": "auth != null",
+      "$userId": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.hasChildren(['userId', 'online']) && newData.child('userId').val() === $userId && newData.child('online').isBoolean() && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || !newData.child('firebaseUid').exists() || newData.child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+      }
+    },
+
+    "direct_chats": {
+      "$convKey": {
+        ".read": "auth != null && ($convKey.beginsWith(root.child('uid_map').child(auth.uid).child('userId').val() + '___') || $convKey.endsWith('___' + root.child('uid_map').child(auth.uid).child('userId').val()) || $convKey.beginsWith(auth.uid + '___') || $convKey.endsWith('___' + auth.uid) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        "messages": {
+          "$msgId": {
+            ".read": "auth != null && ($convKey.beginsWith(root.child('uid_map').child(auth.uid).child('userId').val() + '___') || $convKey.endsWith('___' + root.child('uid_map').child(auth.uid).child('userId').val()) || $convKey.beginsWith(auth.uid + '___') || $convKey.endsWith('___' + auth.uid) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+            ".write": "auth != null && (!newData.exists() ? (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')) : (!data.exists() && newData.hasChildren(['messageId', 'senderId', 'receiverId', 'text']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 2000 && (newData.child('senderId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || newData.child('senderId').val() === auth.uid) && ($convKey.beginsWith(newData.child('senderId').val() + '___') || $convKey.endsWith('___' + newData.child('senderId').val())) && ($convKey.beginsWith(newData.child('receiverId').val() + '___') || $convKey.endsWith('___' + newData.child('receiverId').val()))))"
+          }
+        }
+      }
+    },
+
+    "user_inboxes": {
+      "$userId": {
+        ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || auth.uid === $userId || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        "$peerId": {
+          ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || auth.uid === $userId || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+          ".write": "auth != null && ((!newData.exists() && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || auth.uid === $userId || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')) || (newData.exists() && newData.hasChildren(['peerUserId', 'lastMessage']) && newData.child('lastMessage').isString() && ((root.child('uid_map').child(auth.uid).child('userId').val() === $userId || auth.uid === $userId) || ((root.child('uid_map').child(auth.uid).child('userId').val() === $peerId || auth.uid === $peerId) && newData.child('peerUserId').val() === $peerId))))"
+        }
+      }
+    },
+
+    "uid_map": {
+      "$firebaseUid": {
+        ".read": "auth != null && (auth.uid === $firebaseUid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && auth.uid === $firebaseUid && newData.hasChildren(['firebaseUid', 'userId', 'rtcUid']) && newData.child('firebaseUid').val() === auth.uid && newData.child('rtcUid').isNumber()"
+      }
+    },
+
+    "rtc_uid_map": {
+      "$rtcUid": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.hasChildren(['rtcUid', 'userId']) && newData.child('rtcUid').isNumber() && (!newData.child('firebaseUid').exists() || newData.child('firebaseUid').val() === auth.uid)"
+      }
+    },
+
+    "auth_accounts": {
+      ".read": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+      "$accountKey": {
+        ".read": "auth != null",
+        ".write": "auth != null && newData.hasChildren(['userId', 'provider', 'authId']) && newData.child('userId').isString() && newData.child('provider').isString() && newData.child('authId').isString() && (!data.exists() ? (!newData.child('firebaseUid').exists() || newData.child('firebaseUid').val() === auth.uid) : (data.child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'))"
+      }
+    },
+
+    "agora_sessions": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$channelId": {
+        ".read": "auth != null",
+        "$rtcUid": {
+          ".read": "auth != null",
+          ".write": "auth != null && (!newData.exists() ? (data.child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') : (newData.hasChildren(['channelId', 'rtcUid', 'userId']) && newData.child('channelId').val() === $channelId && newData.child('rtcUid').isNumber() && (!newData.child('firebaseUid').exists() || newData.child('firebaseUid').val() === auth.uid)))"
+        }
+      }
+    },
+
+    "users": {
+      ".read": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+      ".indexOn": ["userId", "username", "userLevel", "agencyId", "country", "firebaseUid"],
+      "$userId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (newData.exists() ? (newData.hasChildren(['userId', 'username']) && newData.child('userId').val() === $userId && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || (!data.exists() && newData.child('firebaseUid').val() === auth.uid) || data.child('firebaseUid').val() === auth.uid || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'COUNTRY_MANAGER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'DIAMOND_SELLER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'COIN_SELLER')))) : (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN'))))",
+
+        "userId": {
+          ".validate": "newData.isString() && newData.val() === $userId"
+        },
+        "username": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 50"
+        },
+        "gender": {
+          ".validate": "!newData.exists() || (newData.isString() && (newData.val() === 'Male' || newData.val() === 'Female' || newData.val() === 'Other'))"
+        },
+        "age": {
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 1 && newData.val() <= 120)"
+        },
+        "country": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 60)"
+        },
+        "countryFlag": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 20)"
+        },
+        "bio": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 300)"
+        },
+        "profileImageUri": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 65536)"
+        },
+        "backgroundImageUri": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 65536)"
+        },
+        "userLevel": {
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 1 && newData.val() <= 200)"
+        },
+        "giftingExp": {
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+        },
+        "coins": {
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() === 0) || (data.exists() && newData.val() === data.val()) || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'COIN_SELLER'))))"
+        },
+        "diamonds": {
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() === 0) || (data.exists() && newData.val() === data.val()) || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'DIAMOND_SELLER'))))"
+        },
+        "beans": {
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() === 0) || (data.exists() && newData.val() === data.val()) || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN'))))"
+        },
+        "vipLevel": {
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && ((!data.exists() && newData.val() === 0) || (data.exists() && newData.val() === data.val()) || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN'))))"
+        },
+        "totalRecharge": {
+          ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && ((!data.exists() && newData.val() === 0) || (data.exists() && newData.val() === data.val()) || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN'))))"
+        },
+        "role": {
+          ".validate": "!newData.exists() || ((!data.exists() && newData.val() === 'USER') || (data.exists() && newData.val() === data.val()) || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+        },
+        "isBanned": {
+          ".validate": "!newData.exists() || ((!data.exists() && newData.val() === false) || (data.exists() && newData.val() === data.val()) || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'COUNTRY_MANAGER')))"
+        },
+        "isPanelAuthorized": {
+          ".validate": "!newData.exists() || ((!data.exists() && newData.val() === false) || (data.exists() && newData.val() === data.val()) || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+        },
+        "isGoldenId": {
+          ".validate": "!newData.exists() || ((!data.exists() && newData.val() === false) || (data.exists() && newData.val() === data.val()) || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+        },
+
+        "assignedBadgeIds": {
+          "$slot": {
+            ".validate": "auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER'))"
+          }
+        },
+
+        "posts": {
+          "$postId": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') && (!newData.exists() || (newData.hasChildren(['postId', 'userId', 'content']) && newData.child('userId').val() === $userId))"
+          }
+        },
+
+        "inventory": {
+          ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+          "$itemId": {
+            ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+            ".validate": "!newData.exists() || (newData.hasChildren(['itemId', 'category']) && newData.child('itemId').isString() && newData.child('category').isString())"
+          }
+        },
+
+        "transactions": {
+          "$txnId": {
+            ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+            ".write": "auth != null && !data.exists() && newData.exists() && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+          }
+        },
+
+        "following": {
+          ".read": "auth != null",
+          "$targetUid": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid)",
+            ".validate": "!newData.exists() || newData.isBoolean() || newData.hasChildren(['targetUserId'])"
+          }
+        },
+
+        "followers": {
+          ".read": "auth != null",
+          "$followerUid": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $followerUid || root.child('users').child($followerUid).child('firebaseUid').val() === auth.uid || root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid)",
+            ".validate": "!newData.exists() || newData.isBoolean() || newData.hasChildren(['followerUserId'])"
+          }
+        },
+
+        "friends": {
+          ".read": "auth != null",
+          "$friendUid": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('uid_map').child(auth.uid).child('userId').val() === $friendUid || root.child('users').child($friendUid).child('firebaseUid').val() === auth.uid)"
+          }
+        },
+
+        "notifications": {
+          ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+          "$notifId": {
+            ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' || (!data.exists() && newData.exists() && (newData.child('senderId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || newData.child('senderUid').val() === auth.uid)))"
+          }
+        },
+
+        "security": {
+          ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || data.parent().child('firebaseUid').val() === auth.uid)",
+          ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || data.parent().child('firebaseUid').val() === auth.uid)"
+        }
+      }
+    },
+
+    "user_directory": {
+      ".read": "auth != null",
+      ".indexOn": ["usernameLower", "displayUserId", "userId", "updatedAt"],
+      "$userId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (newData.exists() ? (newData.hasChildren(['userId', 'username']) && newData.child('userId').val() === $userId && newData.child('username').isString() && newData.child('username').val().length >= 1 && newData.child('username').val().length <= 50 && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || (!data.exists() && newData.child('firebaseUid').val() === auth.uid) || data.child('firebaseUid').val() === auth.uid || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')) : (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN'))))"
+      }
+    },
+
+    "live_rooms": {
+      ".read": "auth != null",
+      ".indexOn": ["countryCode", "category", "hostUserId"],
+      "$roomId": {
+        ".write": "auth != null && (!newData.exists() ? (data.child('hostUserId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') : (newData.hasChildren(['roomId', 'hostUserId', 'roomTitle']) && (data.exists() ? (data.child('hostUserId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') : (newData.child('hostUserId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || newData.child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'))))",
+
+        "viewers": {
+          "$viewerUid": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $viewerUid || root.child('users').child($viewerUid).child('firebaseUid').val() === auth.uid || data.parent().parent().child('hostUserId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+          }
+        },
+
+        "messages": {
+          "$msgId": {
+            ".read": "auth != null",
+            ".write": "auth != null && (!newData.exists() ? (data.parent().parent().child('hostUserId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') : (!data.exists() && (newData.child('senderId').isString() || newData.child('senderUid').isString()) && (newData.child('message').isString() || newData.child('content').isString()) && (newData.child('senderId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || newData.child('senderUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || newData.child('senderId').val() === auth.uid || newData.child('senderUid').val() === auth.uid || newData.child('isSystemNotice').val() === true || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')))"
+          }
+        },
+
+        "call_guests": {
+          "$guestId": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $guestId || auth.uid === $guestId || data.parent().parent().child('hostUserId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+          }
+        },
+
+        "call_guest": {
+          ".read": "auth != null",
+          ".write": "auth != null && (data.parent().child('hostUserId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().child('hostFirebaseUid').val() === auth.uid || data.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+        },
+
+        "pk": {
+          ".read": "auth != null",
+          ".write": "auth != null && (data.parent().child('hostUserId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+        },
+
+        "viewerCount": {
+          ".read": "auth != null",
+          ".write": "auth != null && (!newData.exists() || (data.parent().exists() && newData.isNumber() && newData.val() >= 0))"
+        },
+
+        "heartScore": {
+          ".read": "auth != null",
+          ".write": "auth != null && newData.isNumber() && newData.val() >= 0"
+        },
+
+        "incoming_call_requester": {
+          ".read": "auth != null",
+          ".write": "auth != null && (data.parent().child('hostUserId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().child('hostFirebaseUid').val() === auth.uid || (newData.exists() && newData.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val()) || (!newData.exists() && data.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val()) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+        },
+
+        "gift_events": {
+          "$eventId": {
+            ".read": "auth != null",
+            ".write": "auth != null && (!data.exists() && newData.hasChildren(['senderId', 'recipientId', 'giftName', 'totalDiamonds']) && newData.child('totalDiamonds').isNumber() && newData.child('totalDiamonds').val() > 0 && (newData.child('senderId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('users').child(newData.child('senderId').val()).child('firebaseUid').val() === auth.uid))"
+          }
+        }
+      }
+    },
+
+    "party_rooms": {
+      ".read": "auth != null",
+      ".indexOn": ["country", "hostUid", "roomTag"],
+      "$roomId": {
+        ".write": "auth != null && (!newData.exists() ? (data.child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') : (newData.hasChildren(['roomId', 'hostUid', 'roomTitle', 'seatCount']) && newData.child('seatCount').isNumber() && newData.child('seatCount').val() >= 4 && newData.child('seatCount').val() <= 32 && (data.exists() ? (data.child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') : (newData.child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || newData.child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'))))",
+
+        "seats": {
+          "$seatIndex": {
+            ".read": "auth != null",
+            ".write": "auth != null && (data.parent().parent().child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' || (!newData.exists() && data.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val()) || (newData.exists() && newData.hasChildren(['seatNumber', 'isOccupied', 'isLocked']) && newData.child('seatNumber').isNumber() && newData.child('isOccupied').isBoolean() && newData.child('isLocked').isBoolean() && ((newData.child('isOccupied').val() === true && data.child('isOccupied').val() !== true && data.child('isLocked').val() !== true && newData.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val()) || (data.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val()))))"
+          }
+        },
+
+        "seat_owners": {
+          "$ownerUserId": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $ownerUserId || data.parent().parent().child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') && (!newData.exists() || (newData.hasChildren(['userId', 'seatNumber']) && newData.child('userId').val() === $ownerUserId && newData.child('seatNumber').isNumber()))"
+          }
+        },
+
+        "messages": {
+          "$msgId": {
+            ".read": "auth != null",
+            ".write": "auth != null && (!newData.exists() ? (data.parent().parent().child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') : (!data.exists() && (newData.child('senderUid').isString() || newData.child('senderId').isString()) && (newData.child('content').isString() || newData.child('message').isString()) && (newData.child('senderUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || newData.child('senderId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || newData.child('senderUid').val() === auth.uid || newData.child('senderId').val() === auth.uid || newData.child('senderUid').val() === 'system' || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')))"
+          }
+        },
+
+        "viewers": {
+          "$viewerUid": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $viewerUid || data.parent().parent().child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+          }
+        },
+
+        "gift_events": {
+          "$eventId": {
+            ".read": "auth != null",
+            ".write": "auth != null && (!data.exists() && newData.hasChildren(['senderId', 'recipientId', 'giftName', 'totalDiamonds']) && newData.child('totalDiamonds').isNumber() && newData.child('totalDiamonds').val() > 0 && (newData.child('senderId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('users').child(newData.child('senderId').val()).child('firebaseUid').val() === auth.uid))"
+          }
+        },
+
+        "seat_emojis": {
+          "$seatNum": {
+            ".read": "auth != null",
+            ".write": "auth != null && (data.parent().parent().child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('hostFirebaseUid').val() === auth.uid || root.child('party_rooms').child($roomId).child('seats').child($seatNum).child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') && (!newData.exists() || (newData.child('emoji').isString() && newData.child('emoji').val().length <= 16))"
+          }
+        },
+
+        "kickedUserIds": {
+          ".read": "auth != null",
+          ".write": "auth != null && (data.parent().child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+        },
+
+        "isLocked": {
+          ".read": "auth != null",
+          ".write": "auth != null && (data.parent().child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().child('hostFirebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+        },
+
+        "occupiedCount": {
+          ".read": "auth != null",
+          ".write": "auth != null && (!newData.exists() || (data.parent().exists() && newData.isNumber() && newData.val() >= 0 && newData.val() <= 32))"
+        }
+      }
+    },
+
+    "official_rooms": {
+      ".read": "auth != null",
+      "$roomId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'OFFICIAL_ROOM')))"
+      }
+    },
+
+    "cs_official_rooms": {
+      ".read": "auth != null",
+      "$roomId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'CS' || root.child('admin_staff').child(auth.uid).child('role').val() === 'CS_OFFICIAL_ROOM')))",
+
+        "seats": {
+          "$seatIndex": {
+            ".read": "auth != null",
+            ".write": "auth != null && (data.parent().parent().child('hostUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') || (!newData.exists() && data.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val()) || (newData.exists() && newData.hasChildren(['seatNumber', 'isOccupied', 'isLocked']) && ((newData.child('isOccupied').val() === true && data.child('isOccupied').val() !== true && data.child('isLocked').val() !== true && newData.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val()) || (data.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val()))))"
+          }
+        }
+      }
+    },
+
+    "store_items": {
+      ".read": "auth != null",
+      "$itemId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER')))"
+      }
+    },
+
+    "deleted_store_ids": {
+      ".read": "auth != null",
+      "$itemId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER')))"
+      }
+    },
+
+    "svip_configs": {
+      ".read": "auth != null",
+      "$configKey": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER')))"
+      }
+    },
+
+    "virtual_gifts": {
+      ".read": "auth != null",
+      "$giftId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER')))"
+      }
+    },
+
+    "badges": {
+      ".read": "auth != null",
+      "$badgeId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER')))"
+      }
+    },
+
+    "banners": {
+      ".read": "auth != null",
+      "$bannerId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER')))"
+      }
+    },
+
+    "deleted_banner_ids": {
+      ".read": "auth != null",
+      "$bannerId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER')))"
+      }
+    },
+
+    "events": {
+      ".read": "auth != null",
+      "$eventId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || root.child('admin_staff').child(auth.uid).child('role').val() === 'MANAGER')))"
+      }
+    },
+
+    "giveaways": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$grantId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+      }
+    },
+
+    "user_giveaways": {
+      ".read": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+      "$userId": {
+        ".read": "auth != null",
+        "$grantId": {
+          ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+        }
+      }
+    },
+
+    "user_inventory": {
+      "$userId": {
+        ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        "$itemId": {
+          ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+          ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+          ".validate": "!newData.exists() || (newData.hasChildren(['itemId', 'category']) && newData.child('itemId').isString() && newData.child('category').isString())"
+        }
+      }
+    },
+
+    "user_notifications": {
+      "$userId": {
+        ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        "$notifId": {
+          ".read": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+          ".write": "auth != null && (root.child('uid_map').child(auth.uid).child('userId').val() === $userId || root.child('users').child($userId).child('firebaseUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' || (!data.exists() && newData.exists() && (newData.child('senderId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || newData.child('senderUid').val() === auth.uid)))"
+        }
+      }
+    },
+
+    "access_frames": {
+      ".read": "auth != null",
+      "$frameId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+      }
+    },
+
+    "gift_transactions": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      ".indexOn": ["senderUid", "receiverUid", "timestamp"],
+      "$txnId": {
+        ".read": "auth != null && (data.child('senderUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.child('receiverUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && !data.exists() && newData.exists() && newData.hasChildren(['senderUid', 'receiverUid', 'giftId', 'diamondAmount']) && newData.child('diamondAmount').isNumber() && newData.child('diamondAmount').val() > 0 && newData.child('senderUid').val() === root.child('uid_map').child(auth.uid).child('userId').val()"
+      }
+    },
+
+    "agencies": {
+      ".read": "auth != null",
+      "$agencyId": {
+        ".write": "auth != null && ((!newData.exists() && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE') || (newData.hasChildren(['agencyId', 'agencyName', 'ownerUid']) && (newData.child('ownerUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')))",
+
+        "hosts": {
+          "$hostId": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' || data.parent().parent().child('ownerUid').val() === root.child('uid_map').child(auth.uid).child('userId').val())"
+          }
+        },
+
+        "requests": {
+          "$requestId": {
+            ".read": "auth != null && (data.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('ownerUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+            ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val()) || data.child('userId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.parent().parent().child('ownerUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+          }
+        }
+      }
+    },
+
+    "hosts": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$hostUid": {
+        ".write": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'"
+      }
+    },
+
+    "agency_invitations": {
+      "$inviteId": {
+        ".read": "auth != null && (data.child('senderUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.child('recipientUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && ((!data.exists() && newData.child('senderUid').val() === root.child('uid_map').child(auth.uid).child('userId').val()) || data.child('senderUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || data.child('recipientUid').val() === root.child('uid_map').child(auth.uid).child('userId').val() || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+      }
+    },
+
+    "admin_staff": {
+      ".read": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+      "$adminUid": {
+        ".read": "auth != null && (auth.uid === $adminUid || auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && ((auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true && $adminUid === auth.uid && newData.child('role').val() === 'OWNER' && newData.child('status').val() === 'ACTIVE') || ($adminUid !== auth.uid && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || (root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' && newData.child('role').val() !== 'OWNER' && newData.child('role').val() !== 'SUPER_ADMIN'))))))"
+      }
+    },
+
+    "diamond_sellers": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$sellerUid": {
+        ".read": "auth != null && (auth.uid === $sellerUid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && (!newData.exists() ? (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER')) : (newData.child('remainingBalance').isNumber() && newData.child('remainingBalance').val() >= 0 && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || (auth.uid === $sellerUid && root.child('admin_staff').child(auth.uid).child('role').val() === 'DIAMOND_SELLER' && data.child('status').val() === 'ACTIVE' && newData.child('remainingBalance').val() <= data.child('remainingBalance').val()))))))"
+      }
+    },
+
+    "coin_sellers": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$sellerUid": {
+        ".read": "auth != null && (auth.uid === $sellerUid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && (!newData.exists() ? (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER')) : (newData.child('remainingBalance').isNumber() && newData.child('remainingBalance').val() >= 0 && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || (auth.uid === $sellerUid && root.child('admin_staff').child(auth.uid).child('role').val() === 'COIN_SELLER' && data.child('status').val() === 'ACTIVE' && newData.child('remainingBalance').val() <= data.child('remainingBalance').val()))))))"
+      }
+    },
+
+    "diamond_transactions": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      ".indexOn": ["sellerUid", "receiverUid", "type", "requestId", "timestamp"],
+      "$txnId": {
+        ".read": "auth != null && (data.child('sellerUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && !data.exists() && newData.exists() && newData.hasChildren(['transactionId', 'requestId', 'currency', 'amount', 'type']) && newData.child('currency').val() === 'DIAMOND' && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('requestId').isString() && (newData.child('type').val() === 'OWNER_ALLOCATION' || newData.child('type').val() === 'OWNER_ADJUSTMENT' || newData.child('type').val() === 'SELLER_DISTRIBUTION' || newData.child('type').val() === 'AUTHORIZED_REVERSAL') && !root.child('wallet_idempotency').child(newData.child('requestId').val()).exists() && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || (root.child('admin_staff').child(auth.uid).child('role').val() === 'DIAMOND_SELLER' && newData.child('type').val() === 'SELLER_DISTRIBUTION' && newData.child('sellerUid').val() === auth.uid))))"
+      }
+    },
+
+    "coin_transactions": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      ".indexOn": ["sellerUid", "receiverUid", "type", "requestId", "timestamp"],
+      "$txnId": {
+        ".read": "auth != null && (data.child('sellerUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && !data.exists() && newData.exists() && newData.hasChildren(['transactionId', 'requestId', 'currency', 'amount', 'type']) && newData.child('currency').val() === 'COIN' && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('requestId').isString() && (newData.child('type').val() === 'OWNER_ALLOCATION' || newData.child('type').val() === 'OWNER_ADJUSTMENT' || newData.child('type').val() === 'SELLER_DISTRIBUTION' || newData.child('type').val() === 'AUTHORIZED_REVERSAL') && !root.child('wallet_idempotency').child(newData.child('requestId').val()).exists() && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN' || (root.child('admin_staff').child(auth.uid).child('role').val() === 'COIN_SELLER' && newData.child('type').val() === 'SELLER_DISTRIBUTION' && newData.child('sellerUid').val() === auth.uid))))"
+      }
+    },
+
+    "wallet_idempotency": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$requestId": {
+        ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+        ".write": "auth != null && !data.exists() && newData.exists() && newData.hasChildren(['requestId', 'createdAt']) && newData.child('requestId').val() === $requestId && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+      }
+    },
+
+    "payments": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$paymentId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+      }
+    },
+
+    "host_salaries": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$salaryId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+      }
+    },
+
+    "commission_records": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$recordId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+      }
+    },
+
+    "salary_policies": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$policyId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+      }
+    },
+
+    "commission_configs": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$configId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+      }
+    },
+
+    "support_tickets": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$ticketId": {
+        ".read": "auth != null && (data.child('userUid').val() === auth.uid || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && ((!data.exists() && newData.child('userUid').val() === auth.uid) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+      }
+    },
+
+    "audit_logs": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$logId": {
+        ".write": "auth != null && !data.exists() && newData.exists() && newData.child('adminUid').val() === auth.uid && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'"
+      }
+    },
+
+    "admin_notifications": {
+      ".read": "auth != null",
+      "$notifId": {
+        ".write": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'"
+      }
+    },
+
+    "game_configs": {
+      ".read": "auth != null",
+      "$gameId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+      }
+    },
+
+    "game_daily_stats": {
+      ".read": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+      "$dateKey": {
+        ".read": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')",
+        ".write": "auth != null && newData.hasChildren(['dateKey', 'totalRounds', 'totalWageredDiamonds', 'totalWonDiamonds']) && newData.child('dateKey').val() === $dateKey && newData.child('totalRounds').isNumber() && newData.child('totalRounds').val() >= 0 && newData.child('totalWageredDiamonds').isNumber() && newData.child('totalWageredDiamonds').val() >= 0 && newData.child('totalWonDiamonds').isNumber() && newData.child('totalWonDiamonds').val() >= 0"
+      }
+    },
+
+    "reports": {
+      ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+      "$reportId": {
+        ".read": "auth != null && root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE'",
+        ".write": "auth != null && ((!data.exists() && newData.exists() && (newData.child('reporterUid').val() === auth.uid || newData.child('reporterId').val() === root.child('uid_map').child(auth.uid).child('userId').val() || !newData.child('reporterUid').exists())) || root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE')"
+      }
+    },
+
+    "app_config": {
+      ".read": "auth != null",
+      "$configId": {
+        ".write": "auth != null && (auth.token.role === 'OWNER' || (auth.token.email === 'me.emon016@gmail.com' && auth.token.email_verified === true) || (root.child('admin_staff').child(auth.uid).child('status').val() === 'ACTIVE' && (root.child('admin_staff').child(auth.uid).child('role').val() === 'OWNER' || root.child('admin_staff').child(auth.uid).child('role').val() === 'SUPER_ADMIN')))"
+      }
+    }
+  }
+}

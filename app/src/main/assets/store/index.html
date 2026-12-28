@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            height: auto;
+            background-color: #09090F;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            display: block;
+            color: #FFFFFF;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+        }
+
+        /* Exact App Shell Matching #0E0E17 + Top Radial Glow */
+        .store-shell {
+            margin: 0 auto;
+            width: 100%;
+            max-width: 430px;
+            min-height: 100%;
+            height: auto;
+            background-color: #0E0E17;
+            background-image: radial-gradient(ellipse at 70% -10%, rgba(74, 52, 128, 0.32) 0%, rgba(14, 14, 23, 0) 60%);
+            position: relative;
+            display: block;
+            padding-bottom: 56px;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+        }
+
+        main {
+            height: auto;
+            overflow: visible;
+            padding: 4px 16px 64px 16px;
+        }
+
+        #view-cars, #view-profile, #view-frame, #view-theme, #view-bubble, #view-luckyid {
+            height: auto;
+            overflow: visible;
+        }
+
+        /* Offline CSS fallbacks for utility classes in case CDN is blocked in WebView */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1 1 0%; min-width: 0; }
+        .flex-wrap { flex-wrap: wrap; }
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .shrink-0 { flex-shrink: 0; }
+        .sticky { position: sticky; }
+        .top-0 { top: 0; }
+        .top-\[50px\] { top: 50px; }
+        .z-20 { z-index: 20; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-x-auto { overflow-x: auto; }
+        .gap-2 { gap: 8px; }
+        .gap-2\.5 { gap: 10px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .gap-\[12px\] { gap: 12px; }
+        .gap-\[14px\] { gap: 14px; }
+        .w-7 { width: 28px; }
+        .h-7 { height: 28px; }
+        .w-8 { width: 32px; }
+        .h-8 { height: 32px; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .h-10 { height: 40px; }
+        .h-\[34px\] { height: 34px; }
+        .h-\[38px\] { height: 38px; }
+        .h-\[56px\] { height: 56px; }
+        .h-\[72px\] { height: 72px; }
+        .h-\[92px\] { height: 92px; }
+        .h-\[142px\] { height: 142px; }
+        .w-\[76px\] { width: 76px; }
+        .w-\[104px\] { width: 104px; }
+        .max-h-full { max-height: 100%; }
+        .max-w-full { max-width: 100%; }
+        .min-w-0 { min-width: 0; }
+        .aspect-\[9\/16\] { aspect-ratio: 9 / 16; }
+        .px-1 { padding-left: 4px; padding-right: 4px; }
+        .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+        .px-3\.5 { padding-left: 14px; padding-right: 14px; }
+        .px-4 { padding-left: 16px; padding-right: 16px; }
+        .py-\[6px\] { padding-top: 6px; padding-bottom: 6px; }
+        .py-\[7px\] { padding-top: 7px; padding-bottom: 7px; }
+        .p-1 { padding: 4px; }
+        .p-3 { padding: 12px; }
+        .pt-1 { padding-top: 4px; }
+        .pb-3 { padding-bottom: 12px; }
+        .pb-8 { padding-bottom: 32px; }
+        .-ml-1\.5 { margin-left: -6px; }
+        .mt-0\.5 { margin-top: 2px; }
+        .mt-1 { margin-top: 4px; }
+        .mt-1\.5 { margin-top: 6px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-2\.5 { margin-bottom: 10px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-3\.5 { margin-bottom: 14px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-5 { margin-bottom: 20px; }
+        .mb-6 { margin-bottom: 24px; }
+        .mb-7 { margin-bottom: 28px; }
+        .rounded-xl { border-radius: 12px; }
+        .rounded-\[12px\] { border-radius: 12px; }
+        .rounded-\[16px\] { border-radius: 16px; }
+        .rounded-\[20px\] { border-radius: 20px; }
+        .border { border-width: 1px; border-style: solid; }
+        .border-\[\#383742\] { border-color: #383742; }
+        .border-white\/\[0\.03\] { border-color: rgba(255, 255, 255, 0.03); }
+        .border-white\/\[0\.04\] { border-color: rgba(255, 255, 255, 0.04); }
+        .bg-transparent { background-color: transparent; }
+        .bg-\[\#0E0E17\]\/80 { background-color: rgba(14, 14, 23, 0.88); }
+        .bg-\[\#171622\] { background-color: #171622; }
+        .bg-\[\#18171E\] { background-color: #18171E; }
+        .bg-\[\#383742\] { background-color: #383742; }
+        .backdrop-blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+        .text-center { text-align: center; }
+        .text-base { font-size: 16px; }
+        .text-\[11px\] { font-size: 11px; }
+        .text-\[12px\] { font-size: 12px; }
+        .text-\[13px\] { font-size: 13px; }
+        .text-\[14px\] { font-size: 14px; }
+        .text-\[15px\] { font-size: 15px; }
+        .text-\[18px\] { font-size: 18px; }
+        .text-\[20px\] { font-size: 20px; }
+        .font-normal { font-weight: 400; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .italic { font-style: italic; }
+        .tracking-tight { letter-spacing: -0.025em; }
+        .leading-none { line-height: 1; }
+        .leading-snug { line-height: 1.375; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .text-\[\#FFFFFF\] { color: #FFFFFF; }
+        .text-\[\#E2E2EC\] { color: #E2E2EC; }
+        .text-\[\#D0D0DA\] { color: #D0D0DA; }
+        .text-\[\#8E8E9E\] { color: #8E8E9E; }
+        .text-\[\#B76BA8\] { color: #B76BA8; }
+        .placeholder-\[\#5E5E70\]::placeholder { color: #5E5E70; }
+        .placeholder-\[\#8E8E9E\]::placeholder { color: #8E8E9E; }
+        .cursor-pointer { cursor: pointer; }
+        .select-text { user-select: text; -webkit-user-select: text; }
+        .object-contain { object-fit: contain; }
+        .object-cover { object-fit: cover; }
+        .transition { transition: all 0.15s ease; }
+        .focus\:outline-none:focus { outline: none; }
+        .focus\:border-\[\#E339A8\]:focus { border-color: #E339A8; }
+        .focus\:ring-1:focus { box-shadow: 0 0 0 1px #5CE1E6; }
+        .focus\:ring-\[\#5CE1E6\]:focus { box-shadow: 0 0 0 1px #5CE1E6; }
+        .active\:opacity-70:active { opacity: 0.7; }
+        .active\:text-\[\#FFFFFF\]:active { color: #FFFFFF; }
+        .active\:scale-95:active { transform: scale(0.95); }
+        header button, nav button, header h1 { border: none; background: transparent; padding: 0; margin: 0; }
+        header button { color: inherit; cursor: pointer; }
+        nav button { cursor: pointer; }
+        input { border: none; font-family: inherit; }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Category Tab Indicator Pill (14px x 3px) */
+        .tab-indicator {
+            width: 14px;
+            height: 3px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #E85DFB, #5CE1E6);
+            margin: 5px auto 0 auto;
+        }
+
+        /* Store Item Card Surface (#171622) */
+        .store-card {
+            background-color: #171622;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            transition: transform 0.14s ease, background-color 0.14s ease;
+        }
+        .store-card:active {
+            transform: scale(0.98);
+            background-color: #1D1C2B;
+        }
+
+        /* Exact VIP Membership Cards (27165.png) */
+        .vip-card {
+            height: 108px;
+            border-radius: 14px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .vip-card:active {
+            transform: scale(0.985);
+        }
+
+        .vip-card-vvip {
+            background: linear-gradient(135deg, #2B2A44 0%, #232238 100%);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .vip-card-svip {
+            background: linear-gradient(135deg, #EDE3FF 0%, #8C63F6 100%);
+        }
+
+        .vip-card-vip {
+            background: linear-gradient(135deg, #FDE8C9 0%, #F7A868 100%);
+        }
+
+        .vip-label-vvip {
+            font-size: 27px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 0.6px;
+            color: #FFF5D6;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .vip-label-svip {
+            font-size: 27px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 0.6px;
+            color: #5A0CB8;
+        }
+
+        .vip-label-vip {
+            font-size: 27px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 0.6px;
+            color: #B84208;
+        }
+
+        /* Bottom Sheet Backdrop & Surface (#23222A) */
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 40;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+        .sheet-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translate(-50%, 100%);
+            width: 100%;
+            max-width: 430px;
+            background-color: #23222A;
+            border-radius: 20px 20px 0 0;
+            z-index: 50;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.7);
+        }
+        .bottom-sheet.open {
+            transform: translate(-50%, 0);
+        }
+
+        /* Expiry & Filter Option Pills */
+        .option-pill {
+            background-color: #32313B;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #D0D0DA;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.14s ease;
+            cursor: pointer;
+        }
+        .option-pill.active {
+            background: linear-gradient(90deg, #E85DFB 0%, #5CE1E6 100%);
+            border-color: transparent;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+
+        /* Full-Width Gradient Action Button */
+        .cta-gradient-btn {
+            width: 100%;
+            height: 46px;
+            border-radius: 23px;
+            background: linear-gradient(90deg, #E85DFB 0%, #5CE1E6 100%);
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.14s ease, opacity 0.14s ease;
+        }
+        .cta-gradient-btn:active {
+            transform: scale(0.985);
+            opacity: 0.92;
+        }
+
+        /* Toast Feedback */
+        .store-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.94);
+            background: rgba(23, 22, 34, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            white-space: nowrap;
+        }
+        .store-toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="store-shell">
+
+    <!-- =========================================================
+         TOP HEADER: Back Chevron + "Store"
+         ========================================================= -->
+    <header style="padding: 16px 18px 10px;" class="flex items-center gap-3 sticky top-0 z-20 bg-[#0E0E17]/80 backdrop-blur-md">
+        <button onclick="handleBackNav()" aria-label="Back" class="w-7 h-7 -ml-1.5 flex items-center justify-center text-[#FFFFFF] active:opacity-70 transition">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+        <h1 class="text-[18px] font-semibold text-[#FFFFFF] tracking-tight leading-none">Store</h1>
+    </header>
+
+    <!-- =========================================================
+         HORIZONTAL CATEGORY TAB BAR
+         ========================================================= -->
+    <nav aria-label="Store Categories" class="px-4 pt-1 pb-3 flex items-start justify-between overflow-x-auto no-scrollbar gap-3 sticky top-[50px] z-20 bg-[#0E0E17]/80 backdrop-blur-md">
+        <button onclick="switchCategory('cars')" id="tab-cars" class="shrink-0 flex flex-col items-center text-[14px] font-semibold text-[#FFFFFF] transition">
+            <span>Cars</span>
+            <span id="ind-cars" class="tab-indicator"></span>
+        </button>
+
+        <button onclick="switchCategory('profile')" id="tab-profile" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#8E8E9E] transition">
+            <span>Profile</span>
+            <span id="ind-profile" class="tab-indicator hidden"></span>
+        </button>
+
+        <button onclick="switchCategory('frame')" id="tab-frame" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#8E8E9E] transition">
+            <span>Frame</span>
+            <span id="ind-frame" class="tab-indicator hidden"></span>
+        </button>
+
+        <button onclick="switchCategory('theme')" id="tab-theme" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#8E8E9E] transition">
+            <span>Theme</span>
+            <span id="ind-theme" class="tab-indicator hidden"></span>
+        </button>
+
+        <button onclick="switchCategory('bubble')" id="tab-bubble" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#8E8E9E] transition">
+            <span>Bubble</span>
+            <span id="ind-bubble" class="tab-indicator hidden"></span>
+        </button>
+
+        <button onclick="switchCategory('luckyid')" id="tab-luckyid" class="shrink-0 flex flex-col items-center text-[14px] font-normal text-[#8E8E9E] transition">
+            <span>Lucky ID</span>
+            <span id="ind-luckyid" class="tab-indicator hidden"></span>
+        </button>
+    </nav>
+
+    <!-- =========================================================
+         MAIN CONTENT VIEWS (COMPLETELY CLEAN & BLANK GRIDS)
+         ========================================================= -->
+    <main class="flex-1 px-4 pb-8 pt-1 flex flex-col">
+
+        <!-- 1. CARS CATEGORY VIEW -->
+        <section id="view-cars" class="flex-1 flex flex-col">
+            <div id="grid-cars" class="grid grid-cols-2 gap-[12px]"></div>
+        </section>
+
+        <!-- 2. PROFILE CATEGORY VIEW -->
+        <section id="view-profile" class="hidden flex-1 flex flex-col">
+            <div id="grid-profile" class="flex flex-col gap-[12px]"></div>
+        </section>
+
+        <!-- 3. FRAME CATEGORY VIEW -->
+        <section id="view-frame" class="hidden flex-1 flex flex-col">
+            <div id="grid-frame" class="grid grid-cols-2 gap-[12px]"></div>
+        </section>
+
+        <!-- 4. THEME CATEGORY VIEW -->
+        <section id="view-theme" class="hidden flex-1 flex flex-col">
+            <div id="grid-theme" class="grid grid-cols-2 gap-[12px]"></div>
+        </section>
+
+        <!-- 5. BUBBLE CATEGORY VIEW -->
+        <section id="view-bubble" class="hidden flex-1 flex flex-col">
+            <div id="grid-bubble" class="grid grid-cols-2 gap-[12px]"></div>
+        </section>
+
+        <!-- 6. LUCKY ID CATEGORY VIEW -->
+        <section id="view-luckyid" class="hidden flex-1 flex flex-col">
+            <!-- Top Search Pill (#171622) + Filter Funnel Button (#8E8E9E) -->
+            <div class="flex items-center gap-3 mb-4">
+                <div class="flex-1 h-[38px] rounded-[20px] bg-[#171622] px-3.5 flex items-center gap-2.5 border border-white/[0.03]">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5E5E70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input id="luckyIdSearchInput" oninput="filterLuckyIds()" type="text" inputmode="numeric" placeholder="Input desired ID" class="w-full bg-transparent text-[13px] text-[#FFFFFF] placeholder-[#5E5E70] focus:outline-none select-text">
+                </div>
+
+                <button onclick="openFilterSheet()" aria-label="Filter Lucky IDs" class="w-8 h-8 flex items-center justify-center bg-transparent text-[#8E8E9E] active:text-[#FFFFFF] transition shrink-0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Completely Blank 2-Column Lucky ID Grid Until Populated -->
+            <div id="grid-luckyid" class="grid grid-cols-2 gap-[12px]"></div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         SHARED BACKDROP OVERLAY
+         ========================================================= -->
+    <div id="sheetBackdrop" onclick="closeAllSheets()" class="sheet-backdrop"></div>
+
+    <!-- =========================================================
+         BOTTOM SHEET 1: PURCHASE SHEET (#23222A)
+         ========================================================= -->
+    <div id="purchaseSheet" class="bottom-sheet" style="padding: 20px 18px 28px;" role="dialog" aria-modal="true" aria-label="Purchase Item">
+        <!-- Top Row: Account ID + Gift for Friend Pill -->
+        <div class="flex items-center justify-between mb-4">
+            <div class="text-[14px] text-[#E2E2EC] font-normal">
+                <span>Account ID: </span>
+                <span id="sheetAccountId" class="font-medium"></span>
+            </div>
+
+            <button id="giftFriendBtn" onclick="toggleGiftRecipient()" style="background: #E339A8; color: #FFFFFF; border-radius: 16px; padding: 6px 14px; font-size: 12px;" class="font-medium active:scale-95 transition">
+                Gift for Friend
+            </button>
+        </div>
+
+        <!-- Recipient ID Input (Visible when "Gift for Friend" toggled) -->
+        <div id="friendRecipientBox" class="hidden mb-4">
+            <input id="friendIdInput" type="text" inputmode="numeric" placeholder="Enter friend's Account ID" class="w-full h-10 px-3.5 rounded-xl bg-[#18171E] border border-[#383742] text-[13px] text-[#FFFFFF] placeholder-[#8E8E9E] focus:outline-none focus:border-[#E339A8] select-text">
+        </div>
+
+        <!-- Middle Row: Item Preview Box + Item Name -->
+        <div class="flex items-center gap-4 mb-5">
+            <div id="sheetItemPreview" class="w-[104px] h-[72px] rounded-xl bg-[#18171E] border border-white/[0.04] flex items-center justify-center overflow-hidden shrink-0"></div>
+            <div id="sheetItemTitle" class="text-[15px] font-medium text-[#FFFFFF] leading-snug"></div>
+        </div>
+
+        <!-- Expiry Label & Selectable Pills -->
+        <div class="mb-4">
+            <div class="text-[14px] text-[#FFFFFF] mb-2.5">Expiry</div>
+            <div id="expiryPillsContainer" class="flex flex-wrap items-center gap-2.5"></div>
+        </div>
+
+        <!-- Price Line -->
+        <div class="text-[13px] text-[#D0D0DA] mb-5">
+            <span>Price: </span>
+            <span id="sheetPriceDisplay" class="font-medium text-[#D0D0DA]">0 beans</span>
+        </div>
+
+        <!-- Full-Width Gradient Buy Now Button -->
+        <button onclick="confirmPurchase()" class="cta-gradient-btn">
+            Buy Now
+        </button>
+    </div>
+
+    <!-- =========================================================
+         BOTTOM SHEET 2: LUCKY ID FILTER SHEET (#23222A)
+         ========================================================= -->
+    <div id="filterSheet" class="bottom-sheet" style="padding: 22px 18px 28px;" role="dialog" aria-modal="true" aria-label="Filter Lucky ID">
+        <!-- Header: Lucky # digit + None -->
+        <div class="flex items-center justify-between mb-3.5">
+            <span class="text-[15px] font-normal text-[#FFFFFF]">Lucky # digit</span>
+            <button onclick="resetDigitFilter()" id="digitNoneLabel" class="text-[14px] text-[#8E8E9E]">None</button>
+        </div>
+
+        <!-- 5 Digit Pills -->
+        <div class="grid grid-cols-5 gap-2 mb-6">
+            <button onclick="selectDigitFilter(4)" id="digitPill-4" class="option-pill text-center px-1 py-[7px]">4 digits</button>
+            <button onclick="selectDigitFilter(5)" id="digitPill-5" class="option-pill text-center px-1 py-[7px]">5 digits</button>
+            <button onclick="selectDigitFilter(6)" id="digitPill-6" class="option-pill text-center px-1 py-[7px]">6 digits</button>
+            <button onclick="selectDigitFilter(7)" id="digitPill-7" class="option-pill text-center px-1 py-[7px]">7 digits</button>
+            <button onclick="selectDigitFilter(8)" id="digitPill-8" class="option-pill text-center px-1 py-[7px]">8 digits</button>
+        </div>
+
+        <!-- Price Header: Price + None -->
+        <div class="flex items-center justify-between mb-3.5">
+            <span class="text-[15px] font-normal text-[#FFFFFF]">Price</span>
+            <button onclick="resetPriceFilter()" id="priceNoneLabel" class="text-[14px] text-[#8E8E9E]">None</button>
+        </div>
+
+        <!-- Min - Max Rounded Inputs (#383742, border-radius 16px, height 34px) -->
+        <div class="flex items-center gap-3 mb-4">
+            <input id="filterMinPrice" oninput="onCustomPriceInput()" type="number" inputmode="numeric" class="flex-1 h-[34px] rounded-[16px] bg-[#383742] px-4 text-[13px] text-[#FFFFFF] text-center focus:outline-none focus:ring-1 focus:ring-[#5CE1E6] select-text">
+            <span class="text-[#FFFFFF] font-bold text-base">-</span>
+            <input id="filterMaxPrice" oninput="onCustomPriceInput()" type="number" inputmode="numeric" class="flex-1 h-[34px] rounded-[16px] bg-[#383742] px-4 text-[13px] text-[#FFFFFF] text-center focus:outline-none focus:ring-1 focus:ring-[#5CE1E6] select-text">
+        </div>
+
+        <!-- 4 Quick Price Range Pills -->
+        <div class="flex flex-wrap items-center gap-2 mb-7">
+            <button onclick="selectPriceRange('1-999', 1, 999)" id="pricePill-1-999" class="option-pill px-2.5 py-[6px]">1-999</button>
+            <button onclick="selectPriceRange('1000-4999', 1000, 4999)" id="pricePill-1000-4999" class="option-pill px-2.5 py-[6px]">1000-4999</button>
+            <button onclick="selectPriceRange('5000-9999', 5000, 9999)" id="pricePill-5000-9999" class="option-pill px-2.5 py-[6px]">5000-9999</button>
+            <button onclick="selectPriceRange('10000+', 10000, null)" id="pricePill-10000+" class="option-pill px-2.5 py-[6px]">10000 and above</button>
+        </div>
+
+        <!-- Apply Button -->
+        <button onclick="applyLuckyIdFilter()" class="cta-gradient-btn">
+            Apply
+        </button>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="storeToast" class="store-toast"></div>
+
+</div>
+
+<script>
+    /**
+     * =========================================================
+     * STORE APPLICATION STATE & CLEAN BACKEND INTEGRATION API
+     * =========================================================
+     */
+    const STORE_STATE = {
+        accountId: '',
+        activeCategory: 'cars',
+        items: {
+            cars: [],
+            profile: [],
+            frame: [],
+            theme: [],
+            bubble: [],
+            luckyid: []
+        },
+        purchase: {
+            item: null,
+            selectedOptionIndex: 0,
+            isGiftMode: false
+        },
+        luckyFilter: {
+            digits: null,
+            rangeKey: null,
+            minPrice: null,
+            maxPrice: null
+        },
+        callbacks: {
+            onBack: null,
+            onPurchase: null
+        }
+    };
+
+    let toastTimeout = null;
+
+    function showToast(msg) {
+        const toast = document.getElementById('storeToast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove('show'), 1700);
+    }
+
+    function formatNumber(num) {
+        const n = Number(num || 0);
+        if (n >= 1000000) {
+            const m = n / 1000000;
+            return (Number.isInteger(m) ? m : m.toFixed(1).replace(/\.0$/, '')) + 'M';
+        }
+        if (n >= 1000) {
+            const k = n / 1000;
+            return (Number.isInteger(k) ? k : k.toFixed(1).replace(/\.0$/, '')) + 'K';
+        }
+        return String(n);
+    }
+
+    function handleBackNav() {
+        if (typeof STORE_STATE.callbacks.onBack === 'function') {
+            STORE_STATE.callbacks.onBack();
+        }
+    }
+
+    /* =========================================================
+       CATEGORY TAB NAVIGATION
+       ========================================================= */
+    function switchCategory(cat) {
+        STORE_STATE.activeCategory = cat;
+        const allCats = ['cars', 'profile', 'frame', 'theme', 'bubble', 'luckyid'];
+
+        allCats.forEach(c => {
+            const tabBtn = document.getElementById('tab-' + c);
+            const ind = document.getElementById('ind-' + c);
+            const view = document.getElementById('view-' + c);
+            if (!tabBtn || !ind || !view) return;
+
+            if (c === cat) {
+                tabBtn.classList.remove('text-[#8E8E9E]', 'font-normal');
+                tabBtn.classList.add('text-[#FFFFFF]', 'font-semibold');
+                ind.classList.remove('hidden');
+                view.classList.remove('hidden');
+            } else {
+                tabBtn.classList.remove('text-[#FFFFFF]', 'font-semibold');
+                tabBtn.classList.add('text-[#8E8E9E]', 'font-normal');
+                ind.classList.add('hidden');
+                view.classList.add('hidden');
+            }
+        });
+    }
+
+    /* =========================================================
+       ORNATE LUCKY ID PLAQUE SVG GENERATOR (Pure Vector)
+       ========================================================= */
+    function buildLuckyIdPlaqueSVG(idText, width = 104, height = 38) {
+        return `
+            <svg width="${width}" height="${height}" viewBox="0 0 120 44" fill="none">
+                <defs>
+                    <linearGradient id="goldBorderGrad" x1="0" y1="0" x2="120" y2="44" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#F6E27A"/>
+                        <stop offset="50%" stop-color="#CB9B51"/>
+                        <stop offset="100%" stop-color="#F6E27A"/>
+                    </linearGradient>
+                    <linearGradient id="plaqueBgGrad" x1="0" y1="0" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2C2923"/>
+                        <stop offset="100%" stop-color="#191815"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="18,9 102,9 114,22 102,35 18,35 6,22" fill="url(#plaqueBgGrad)" stroke="url(#goldBorderGrad)" stroke-width="2.2"/>
+                <polygon points="21,12.5 99,12.5 109,22 99,31.5 21,31.5 11,22" fill="none" stroke="#F6E27A" stroke-opacity="0.45" stroke-width="0.9"/>
+                <polygon points="53,9 60,3 67,9" fill="#F6E27A"/>
+                <circle cx="60" cy="8.5" r="2.2" fill="#E339A8"/>
+                <text x="60" y="26.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="600" letter-spacing="0.6">${idText}</text>
+            </svg>
+        `;
+    }
+
+    /* =========================================================
+       DYNAMIC CATEGORY RENDERERS (BLANK WHEN EMPTY)
+       ========================================================= */
+    function renderCategory(category) {
+        const list = STORE_STATE.items[category] || [];
+        const grid = document.getElementById('grid-' + category);
+
+        if (!grid) return;
+
+        if (list.length === 0) {
+            grid.innerHTML = '';
+            return;
+        }
+
+        if (category === 'cars' || category === 'frame' || category === 'bubble') {
+            grid.innerHTML = list.map((item, idx) => `
+                <div onclick="openItemFromCategory('${category}', ${idx})" style="padding: 16px 12px;" class="store-card flex flex-col items-center justify-between cursor-pointer">
+                    <div class="w-full h-[92px] flex items-center justify-center mb-2 overflow-hidden">
+                        ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.name}" class="max-h-full max-w-full object-contain">` : `<span class="text-[28px]">💬</span>`}
+                    </div>
+                    <div class="text-[14px] font-medium text-[#FFFFFF] text-center truncate w-full">${item.name}</div>
+                    <div class="mt-1 text-[12px] text-center">
+                        <span class="text-[#B76BA8] font-medium">${formatNumber(Math.max(1000, Number(item.price) || 10000))}</span><span class="text-[#8E8E9E]"> ${item.unit || 'beans/week'}</span>
+                    </div>
+                </div>
+            `).join('');
+        } else if (category === 'profile') {
+            grid.innerHTML = list.map((item, idx) => `
+                <div onclick="openItemFromCategory('profile', ${idx})" style="padding: 12px;" class="store-card flex items-center gap-4 cursor-pointer">
+                    <div style="width: 104px; height: 74px; border-radius: 8px;" class="bg-[#0E0E17] overflow-hidden shrink-0 flex items-center justify-center">
+                        ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.name}" class="w-full h-full object-cover">` : ''}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[15px] font-medium text-[#FFFFFF] truncate">${item.name}</div>
+                        <div class="mt-1.5 text-[12px]">
+                            <span class="text-[#B76BA8] font-medium">${formatNumber(item.price)}</span>
+                            <span class="text-[#8E8E9E]"> ${item.unit || 'beans/week'}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } else if (category === 'theme') {
+            grid.innerHTML = list.map((item, idx) => `
+                <div onclick="openItemFromCategory('theme', ${idx})" class="flex flex-col items-center cursor-pointer">
+                    <div class="w-full aspect-[9/16] rounded-[12px] bg-[#171622] border border-white/[0.03] overflow-hidden mb-2">
+                        ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.name}" class="w-full h-full object-cover">` : ''}
+                    </div>
+                    <div class="text-[14px] font-medium text-[#FFFFFF] text-center truncate w-full">${item.name}</div>
+                    <div class="mt-0.5 text-[12px] text-center">
+                        <span class="text-[#B76BA8] font-medium">${formatNumber(item.price)}</span>
+                        <span class="text-[#8E8E9E]"> ${item.unit || 'beans/week'}</span>
+                    </div>
+                </div>
+            `).join('');
+        } else if (category === 'luckyid') {
+            filterLuckyIds();
+        }
+    }
+
+    function filterLuckyIds() {
+        const allIds = STORE_STATE.items.luckyid || [];
+        const grid = document.getElementById('grid-luckyid');
+        const query = (document.getElementById('luckyIdSearchInput').value || '').trim();
+        const { digits, minPrice, maxPrice } = STORE_STATE.luckyFilter;
+
+        const filtered = allIds.filter(item => {
+            const idStr = String(item.id || item.name || '');
+            const priceNum = Number(item.price || 0);
+            if (query && !idStr.includes(query)) return false;
+            if (digits && idStr.length !== digits) return false;
+            if (minPrice !== null && priceNum < minPrice) return false;
+            if (maxPrice !== null && priceNum > maxPrice) return false;
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '';
+            return;
+        }
+
+        grid.innerHTML = filtered.map(item => {
+            const idVal = String(item.id || item.name);
+            return `
+                <div onclick="openLuckyIdPurchase('${idVal}', ${item.price})" class="store-card h-[142px] flex flex-col items-center justify-center p-3 cursor-pointer">
+                    <div class="mb-3">
+                        ${buildLuckyIdPlaqueSVG(idVal, 108, 40)}
+                    </div>
+                    <div class="text-[12px] text-center">
+                        <span class="text-[#B76BA8] font-medium">${formatNumber(item.price)}</span>
+                        <span class="text-[#8E8E9E]"> Beans</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    /* =========================================================
+       PURCHASE BOTTOM SHEET LOGIC
+       ========================================================= */
+    function openItemFromCategory(category, index) {
+        const item = STORE_STATE.items[category][index];
+        if (!item) return;
+
+        const defaultDurations = category === 'profile'
+            ? [
+                { label: '1 Day', price: Math.round(item.price / 5) },
+                { label: '1 Week', price: item.price },
+                { label: '1 Months', price: item.price * 4 },
+                { label: '1 Year', price: item.price * 40 }
+            ]
+            : [
+                { label: '1 Week', price: item.price },
+                { label: '1 Months', price: item.price * 4 },
+                { label: '6 Months', price: item.price * 20 },
+                { label: '12 Months', price: item.price * 36 }
+            ];
+
+        openPurchaseModal({
+            id: item.id || item.name,
+            name: item.name,
+            category,
+            imageUrl: item.imageUrl || '',
+            options: item.options || defaultDurations,
+            defaultOptionIndex: category === 'profile' ? 1 : 0
+        });
+    }
+
+    function openLuckyIdPurchase(idValue, price) {
+        openPurchaseModal({
+            id: idValue,
+            name: 'Lucky ID : ' + idValue,
+            category: 'luckyid',
+            isLuckyId: true,
+            luckyIdValue: idValue,
+            options: [{ label: '1 Months', price }],
+            defaultOptionIndex: 0
+        });
+    }
+
+    function openVipPurchase(tierName, basePrice) {
+        openPurchaseModal({
+            id: tierName.toLowerCase(),
+            name: tierName,
+            category: 'vip',
+            vipTier: tierName,
+            options: [
+                { label: '1 Week', price: Math.round(basePrice / 4) },
+                { label: '1 Months', price: basePrice },
+                { label: '6 Months', price: Math.round(basePrice * 5) },
+                { label: '12 Months', price: Math.round(basePrice * 9) }
+            ],
+            defaultOptionIndex: 1
+        });
+    }
+
+    function openPurchaseModal(config) {
+        STORE_STATE.purchase.item = config;
+        STORE_STATE.purchase.selectedOptionIndex = config.defaultOptionIndex || 0;
+        STORE_STATE.purchase.isGiftMode = false;
+
+        document.getElementById('sheetAccountId').textContent = STORE_STATE.accountId;
+        document.getElementById('friendRecipientBox').classList.add('hidden');
+        document.getElementById('friendIdInput').value = '';
+        document.getElementById('giftFriendBtn').textContent = 'Gift for Friend';
+
+        const previewBox = document.getElementById('sheetItemPreview');
+        if (config.isLuckyId) {
+            previewBox.className = 'w-[104px] h-[56px] flex items-center justify-center shrink-0';
+            previewBox.innerHTML = buildLuckyIdPlaqueSVG(config.luckyIdValue, 102, 38);
+        } else if (config.vipTier) {
+            previewBox.className = 'w-[76px] h-[72px] rounded-xl bg-[#18171E] flex items-center justify-center shrink-0';
+            previewBox.innerHTML = `<span class="text-[20px] font-extrabold italic text-[#FFFFFF]">${config.vipTier}</span>`;
+        } else {
+            previewBox.className = 'w-[104px] h-[72px] rounded-xl bg-[#18171E] flex items-center justify-center overflow-hidden shrink-0';
+            const imgFit = (config.category === 'frame' || config.category === 'cars') ? 'object-contain p-1' : 'object-cover';
+            previewBox.innerHTML = config.imageUrl
+                ? `<img src="${config.imageUrl}" alt="${config.name}" class="w-full h-full ${imgFit}">`
+                : '';
+        }
+
+        document.getElementById('sheetItemTitle').textContent = config.name;
+        renderExpiryOptions();
+
+        document.getElementById('sheetBackdrop').classList.add('open');
+        document.getElementById('purchaseSheet').classList.add('open');
+    }
+
+    function renderExpiryOptions() {
+        const { item, selectedOptionIndex } = STORE_STATE.purchase;
+        if (!item) return;
+
+        const container = document.getElementById('expiryPillsContainer');
+        container.innerHTML = item.options.map((opt, idx) => `
+            <button onclick="selectExpiryOption(${idx})" class="option-pill ${idx === selectedOptionIndex ? 'active' : ''}">
+                ${opt.label}
+            </button>
+        `).join('');
+
+        const activeOpt = item.options[selectedOptionIndex] || { price: 10000 };
+        document.getElementById('sheetPriceDisplay').textContent =
+            formatNumber(Math.max(1000, Number(activeOpt.price) || 10000)) + ' beans';
+    }
+
+    function selectExpiryOption(index) {
+        STORE_STATE.purchase.selectedOptionIndex = index;
+        renderExpiryOptions();
+    }
+
+    function toggleGiftRecipient() {
+        STORE_STATE.purchase.isGiftMode = !STORE_STATE.purchase.isGiftMode;
+        const box = document.getElementById('friendRecipientBox');
+        const btn = document.getElementById('giftFriendBtn');
+        if (STORE_STATE.purchase.isGiftMode) {
+            box.classList.remove('hidden');
+            btn.textContent = 'Buy for Self';
+        } else {
+            box.classList.add('hidden');
+            btn.textContent = 'Gift for Friend';
+        }
+    }
+
+    function confirmPurchase() {
+        const { item, selectedOptionIndex, isGiftMode } = STORE_STATE.purchase;
+        if (!item) return;
+
+        const recipientId = isGiftMode
+            ? document.getElementById('friendIdInput').value.trim()
+            : STORE_STATE.accountId;
+
+        if (isGiftMode && !recipientId) {
+            showToast('Enter Account ID');
+            return;
+        }
+
+        const chosenOption = item.options[selectedOptionIndex];
+        closeAllSheets();
+
+        if (typeof STORE_STATE.callbacks.onPurchase === 'function') {
+            STORE_STATE.callbacks.onPurchase({
+                item,
+                duration: chosenOption.label,
+                price: chosenOption.price,
+                recipientId,
+                isGift: isGiftMode
+            });
+        }
+    }
+
+    /* =========================================================
+       LUCKY ID FILTER BOTTOM SHEET LOGIC
+       ========================================================= */
+    function openFilterSheet() {
+        document.getElementById('sheetBackdrop').classList.add('open');
+        document.getElementById('filterSheet').classList.add('open');
+    }
+
+    function selectDigitFilter(digitCount) {
+        STORE_STATE.luckyFilter.digits = (STORE_STATE.luckyFilter.digits === digitCount) ? null : digitCount;
+        [4, 5, 6, 7, 8].forEach(d => {
+            const pill = document.getElementById('digitPill-' + d);
+            pill.classList.toggle('active', STORE_STATE.luckyFilter.digits === d);
+        });
+        document.getElementById('digitNoneLabel').textContent = STORE_STATE.luckyFilter.digits ? (STORE_STATE.luckyFilter.digits + ' digits') : 'None';
+    }
+
+    function resetDigitFilter() {
+        STORE_STATE.luckyFilter.digits = null;
+        [4, 5, 6, 7, 8].forEach(d => {
+            document.getElementById('digitPill-' + d).classList.remove('active');
+        });
+        document.getElementById('digitNoneLabel').textContent = 'None';
+    }
+
+    function selectPriceRange(key, min, max) {
+        const isSame = STORE_STATE.luckyFilter.rangeKey === key;
+        ['1-999', '1000-4999', '5000-9999', '10000+'].forEach(k => {
+            document.getElementById('pricePill-' + k).classList.remove('active');
+        });
+
+        if (isSame) {
+            resetPriceFilter();
+            return;
+        }
+
+        STORE_STATE.luckyFilter.rangeKey = key;
+        STORE_STATE.luckyFilter.minPrice = min;
+        STORE_STATE.luckyFilter.maxPrice = max;
+
+        document.getElementById('pricePill-' + key).classList.add('active');
+        document.getElementById('filterMinPrice').value = min;
+        document.getElementById('filterMaxPrice').value = max !== null ? max : '';
+        document.getElementById('priceNoneLabel').textContent = key;
+    }
+
+    function onCustomPriceInput() {
+        ['1-999', '1000-4999', '5000-9999', '10000+'].forEach(k => {
+            document.getElementById('pricePill-' + k).classList.remove('active');
+        });
+        STORE_STATE.luckyFilter.rangeKey = null;
+        const minVal = document.getElementById('filterMinPrice').value;
+        const maxVal = document.getElementById('filterMaxPrice').value;
+        STORE_STATE.luckyFilter.minPrice = minVal !== '' ? Number(minVal) : null;
+        STORE_STATE.luckyFilter.maxPrice = maxVal !== '' ? Number(maxVal) : null;
+        document.getElementById('priceNoneLabel').textContent = (minVal || maxVal) ? 'Custom' : 'None';
+    }
+
+    function resetPriceFilter() {
+        STORE_STATE.luckyFilter.rangeKey = null;
+        STORE_STATE.luckyFilter.minPrice = null;
+        STORE_STATE.luckyFilter.maxPrice = null;
+        ['1-999', '1000-4999', '5000-9999', '10000+'].forEach(k => {
+            document.getElementById('pricePill-' + k).classList.remove('active');
+        });
+        document.getElementById('filterMinPrice').value = '';
+        document.getElementById('filterMaxPrice').value = '';
+        document.getElementById('priceNoneLabel').textContent = 'None';
+    }
+
+    function applyLuckyIdFilter() {
+        closeAllSheets();
+        filterLuckyIds();
+    }
+
+    function closeAllSheets() {
+        document.getElementById('sheetBackdrop').classList.remove('open');
+        document.getElementById('purchaseSheet').classList.remove('open');
+        document.getElementById('filterSheet').classList.remove('open');
+    }
+
+    /* =========================================================
+       GLOBAL BACKEND INTEGRATION API (window.StoreApp)
+       ========================================================= */
+    window.StoreApp = {
+        setAccountId(id) {
+            STORE_STATE.accountId = String(id || '');
+            document.getElementById('sheetAccountId').textContent = STORE_STATE.accountId;
+        },
+        setCategoryItems(category, items = []) {
+            if (!(category in STORE_STATE.items)) return;
+            STORE_STATE.items[category] = Array.isArray(items) ? items : [];
+            renderCategory(category);
+        },
+        openPurchaseSheet(config) {
+            openPurchaseModal(config);
+        },
+        on(eventName, handler) {
+            if (eventName in STORE_STATE.callbacks) {
+                STORE_STATE.callbacks[eventName] = handler;
+            }
+        }
+    };
+
+    window.onload = function () {
+        ['cars', 'profile', 'frame', 'theme', 'bubble', 'luckyid'].forEach(renderCategory);
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile document for Priya Live.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "country": { "type": "string" },
+        "countryFlag": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "coins": { "type": "integer" },
+        "diamonds": { "type": "integer" },
+        "beans": { "type": "integer" },
+        "role": { "type": "string" },
+        "isBanned": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "gender", "country", "countryFlag", "createdAt", "updatedAt"]
+    },
+    "AdminStaff": {
+      "title": "AdminStaff",
+      "description": "Role-based staff and seller access assignments for Priya Live Panel.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "email": { "type": "string" },
+        "userPid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": {
+          "type": "string",
+          "enum": [
+            "OWNER", "MANAGER", "BD_MANAGER", "COUNTRY_MANAGER",
+            "SUPER_ADMIN", "ADMIN", "AGENCY_ADMIN", "ASSISTANT_MANAGER",
+            "OFFICIAL_BD", "OFFICIAL_AGENT", "CS", "CS_OFFICIAL_ROOM",
+            "OFFICIAL_ROOM", "DIAMOND_SELLER", "COIN_SELLER", "SINGER",
+            "BEST_AGENCY_TOP_ONE"
+          ]
+        },
+        "assignedCountry": { "type": "string" },
+        "assignedAgencyId": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "REVOKED"] },
+        "assignedByUid": { "type": "string" },
+        "updatedAt": { "type": "integer" }
+      },
+      "required": ["adminUid", "role", "status"]
+    },
+    "SellerAccount": {
+      "title": "SellerAccount",
+      "description": "Authorized Diamond Seller or Coin Seller inventory ledger.",
+      "type": "object",
+      "properties": {
+        "sellerUid": { "type": "string" },
+        "sellerPid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "currency": { "type": "string", "enum": ["DIAMOND", "COIN"] },
+        "country": { "type": "string" },
+        "receivedTotal": { "type": "integer" },
+        "distributedTotal": { "type": "integer" },
+        "remainingBalance": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "updatedAt": { "type": "integer" }
+      },
+      "required": ["sellerUid", "currency", "remainingBalance", "status"]
+    },
+    "SellerTransaction": {
+      "title": "SellerTransaction",
+      "description": "Immutable Diamond or Coin seller allocation/distribution transaction.",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string" },
+        "requestId": { "type": "string" },
+        "sellerUid": { "type": "string" },
+        "receiverUid": { "type": "string" },
+        "currency": { "type": "string", "enum": ["DIAMOND", "COIN"] },
+        "amount": { "type": "integer" },
+        "type": { "type": "string", "enum": ["OWNER_ALLOCATE", "SELLER_ADD", "USER_SEND", "REVERSAL"] },
+        "timestamp": { "type": "integer" }
+      },
+      "required": ["transactionId", "requestId", "sellerUid", "currency", "amount", "type", "timestamp"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Immutable payment and seller settlement record.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "method": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "SUCCESSFUL", "FAILED", "REVERSED"] },
+        "timestamp": { "type": "integer" }
+      },
+      "required": ["paymentId", "targetUid", "amount", "currency", "status", "timestamp"]
+    },
+    "SalaryPolicy": {
+      "title": "SalaryPolicy",
+      "description": "Versioned host salary policy configuration per country and stream type.",
+      "type": "object",
+      "properties": {
+        "policyId": { "type": "string" },
+        "country": { "type": "string" },
+        "requiredDays": { "type": "integer" },
+        "requiredHours": { "type": "integer" },
+        "dailyMinHours": { "type": "integer" },
+        "dailyRewardDiamonds": { "type": "integer" },
+        "effectiveFromMs": { "type": "integer" }
+      },
+      "required": ["policyId", "country", "requiredDays", "requiredHours", "effectiveFromMs"]
+    },
+    "CommissionConfig": {
+      "title": "CommissionConfig",
+      "description": "Agency, BD, Country Super Admin, and Country Manager commission rates.",
+      "type": "object",
+      "properties": {
+        "configId": { "type": "string" },
+        "country": { "type": "string" },
+        "agencyRate": { "type": "number" },
+        "bdRate": { "type": "number" },
+        "countrySuperAdminRate": { "type": "number" },
+        "countryManagerRate": { "type": "number" },
+        "effectiveFromMs": { "type": "integer" }
+      },
+      "required": ["configId", "country", "agencyRate", "bdRate", "countrySuperAdminRate", "countryManagerRate"]
+    },
+    "UserPost": {
+      "title": "UserPost",
+      "description": "Social feed post authored by a user.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "content": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "userId", "authorName", "content", "likesCount", "createdAt", "updatedAt"]
+    },
+    "LiveRoom": {
+      "title": "LiveRoom",
+      "description": "Real-time video/audio broadcast live room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "hostUserId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "roomTitle": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "countryName": { "type": "string" },
+        "viewerCount": { "type": "integer" },
+        "isLocked": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["LIVE", "ENDED"] }
+      },
+      "required": ["roomId", "hostUserId", "roomTitle", "countryCode", "status"]
+    },
+    "PartyRoom": {
+      "title": "PartyRoom",
+      "description": "Real-time voice party room configuration (8, 12, or 16 seats).",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "hostUid": { "type": "string" },
+        "roomTitle": { "type": "string" },
+        "seatCount": { "type": "integer" },
+        "isLocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "hostUid", "roomTitle", "seatCount", "isLocked", "createdAt", "updatedAt"]
+    },
+    "CsOfficialRoom": {
+      "title": "CsOfficialRoom",
+      "description": "Designated 24/7 CS Official Room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "countryName": { "type": "string" },
+        "flagEmoji": { "type": "string" },
+        "rid": { "type": "string" },
+        "roomTitle": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "onlineCount": { "type": "integer" }
+      },
+      "required": ["roomId", "countryCode", "countryName", "flagEmoji", "rid", "roomTitle", "isVerified"]
+    },
+    "Agency": {
+      "title": "Agency",
+      "description": "Talent & Streamer Agency entity.",
+      "type": "object",
+      "properties": {
+        "agencyId": { "type": "string" },
+        "agencyName": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "country": { "type": "string" },
+        "commissionRate": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "SUSPENDED"] },
+        "hostCount": { "type": "integer" }
+      },
+      "required": ["agencyId", "agencyName", "ownerUid", "country", "status"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer Support ticket or user complaint.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string" },
+        "userUid": { "type": "string" },
+        "country": { "type": "string" },
+        "subject": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "ESCALATED", "RESOLVED"] },
+        "updatedAt": { "type": "integer" }
+      },
+      "required": ["ticketId", "userUid", "subject", "status", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable administrative action audit log.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string" },
+        "adminRole": { "type": "string" },
+        "adminUid": { "type": "string" },
+        "action": { "type": "string" },
+        "targetEntity": { "type": "string" },
+        "previousValue": { "type": "string" },
+        "newValue": { "type": "string" },
+        "country": { "type": "string" },
+        "result": { "type": "string" },
+        "timestamp": { "type": "integer" }
+      },
+      "required": ["logId", "adminRole", "adminUid", "action", "targetEntity", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile documents."
+    },
+    "/admin_staff/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminStaff" },
+      "description": "Role-based staff and seller registry."
+    },
+    "/diamond_sellers/{sellerUid}": {
+      "schema": { "$ref": "#/entities/SellerAccount" },
+      "description": "Authorized diamond seller accounts and balances."
+    },
+    "/coin_sellers/{sellerUid}": {
+      "schema": { "$ref": "#/entities/SellerAccount" },
+      "description": "Authorized coin seller accounts and balances."
+    },
+    "/diamond_transactions/{txnId}": {
+      "schema": { "$ref": "#/entities/SellerTransaction" },
+      "description": "Immutable diamond seller ledger."
+    },
+    "/coin_transactions/{txnId}": {
+      "schema": { "$ref": "#/entities/SellerTransaction" },
+      "description": "Immutable coin seller ledger."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Immutable payment and reversal ledger."
+    },
+    "/salary_policies/{policyId}": {
+      "schema": { "$ref": "#/entities/SalaryPolicy" },
+      "description": "Host salary policy schedules."
+    },
+    "/commission_configs/{configId}": {
+      "schema": { "$ref": "#/entities/CommissionConfig" },
+      "description": "Commission tier configurations."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "CS complaints and ticket escalations."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Tamper-proof administrative audit ledger."
+    }
+  }
+}
